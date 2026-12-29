@@ -106,70 +106,12 @@
   }
 
   /* Sticky things below the header move up when it hides. */
-  :root .site-header[data-hidden="true"] ~ main .split-heading,
   :root .site-header[data-hidden="true"] ~ main .studio-toolbar {
     top: 0;
   }
 
-  :root .split-heading,
   :root .studio-toolbar {
     transition: top 380ms var(--ease-out);
-  }
-
-  /* ---- Play heroes ---------------------------------------------------------- */
-
-  :root .play-hero[data-variant="full"] {
-    height: calc(100svh - var(--header-height));
-    min-height: 36rem;
-  }
-
-  :root .play-hero[data-variant="page"] {
-    height: min(92svh, 46rem);
-    min-height: 34rem;
-  }
-
-  :root .play-overlay {
-    padding-bottom: var(--space-6);
-  }
-
-  :root .play-hint {
-    bottom: var(--space-3);
-    justify-content: flex-start;
-  }
-
-  :root .play-hint .mono {
-    display: inline-flex !important;
-    font-size: 0.66rem;
-    letter-spacing: 0.02em;
-  }
-
-  :root .play-hero[data-variant="page"] .play-hint {
-    display: flex !important;
-  }
-
-  :root .play-hint .play-toss {
-    margin-left: auto;
-  }
-
-  /* Hint sits under the CTAs on the full hero. */
-  :root .play-hero[data-variant="full"] .play-overlay {
-    padding-bottom: calc(var(--space-6) + 2.25rem);
-  }
-
-  :root .play-tilt {
-    border-color: var(--accent) !important;
-    color: var(--accent-text) !important;
-    animation: tilt-pulse 2.4s ease-in-out infinite;
-  }
-}
-
-@keyframes tilt-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 var(--accent-soft);
-  }
-  50% {
-    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -184,24 +126,7 @@
     padding-block: var(--space-8);
   }
 
-  /* Hero copy: confident but compact. */
-  :root .play-title {
-    font-size: clamp(2.5rem, 11.5vw, 3.4rem) !important;
-  }
-
-  :root .play-intro {
-    font-size: 1.02rem;
-  }
-
-  :root .play-ctas {
-    gap: 0.6rem;
-  }
-
-  :root .play-ctas .btn {
-    flex: 1 1 auto;
-  }
-
-  /* Split section: the hero already introduced you — keep just the socials. */
+  /* Split section: the hero already introduced you, so keep just the socials. */
   :root .split {
     padding-block: var(--space-7);
     gap: var(--space-5);
@@ -379,16 +304,13 @@
   }
 
   :root .project-plate-title {
-    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-size: clamp(1.7rem, 7.5vw, 2.2rem);
   }
 
   :root .detail-meta {
     grid-template-columns: 1fr 1fr;
   }
 
-  :root .detail-meta > div[style] {
-    grid-column: 1 / -1 !important;
-  }
 
   /* Screenshot gallery becomes a swipe row. */
   :root .gallery:not(.gallery-wide) {
@@ -411,9 +333,6 @@
     border-radius: 0;
   }
 
-  :root .viewer-head h1 {
-    font-size: clamp(2.1rem, 10vw, 3rem);
-  }
 
   /* ---- Footer ---------------------------------------------------------------- */
 
@@ -502,26 +421,6 @@
   min-width: 0;
 }
 
-@media (max-width: 859px) {
-  :root .play-hero[data-variant="page"] .play-overlay {
-    padding-bottom: calc(var(--space-6) + 2.25rem);
-  }
-
-  :root .play-hint .mono {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-  }
-
-  :root .play-hint .play-toss {
-    flex: none;
-    min-height: 2rem;
-    padding: 0.25rem 0.7rem;
-    white-space: nowrap;
-  }
-}
-
 @media (max-width: 700px) {
   /* Show whole screenshots on a soft plate instead of a cropped zoom. */
   :root .pcard-thumb {
@@ -537,48 +436,4 @@
   }
 }
 
-/* Heroes run under the floating dock, but their content sits above it. */
-@media (max-width: 859px) {
-  :root .play-hero .play-overlay,
-  :root .play-hero[data-variant="full"] .play-overlay,
-  :root .play-hero[data-variant="page"] .play-overlay {
-    padding-bottom: calc(var(--dock-space) + var(--space-4));
-  }
 
-  :root .play-hint {
-    bottom: calc(var(--dock-space) - 0.35rem);
-  }
-
-  :root .play-hero[data-variant="full"] {
-    height: 100svh;
-    min-height: 40rem;
-    margin-top: calc(var(--header-height) * -1);
-    padding-top: var(--header-height);
-  }
-
-  :root .play-hero[data-variant="full"] .play-overlay {
-    padding-top: calc(var(--header-height) + var(--space-4));
-  }
-}
-
-/* Calmer phone heroes: title, one line of context, actions. */
-@media (max-width: 700px) {
-  :root .play-eyebrow {
-    display: none;
-  }
-
-  :root .play-title {
-    margin-top: 0;
-  }
-
-  /* Studio hero: REC + timecode, the title and the orbit; the rest is below. */
-  :root .play-hero .studio-hero-top > span:nth-child(2),
-  :root .play-hero .studio-band-cats,
-  :root .play-hero.screen .play-intro {
-    display: none;
-  }
-
-  :root .play-hero .studio-hero-top {
-    justify-content: space-between;
-  }
-}

@@ -85,12 +85,18 @@ function LetterBlock({
 }: BodyProps & { letter: string; size: number; face: string; ink: string; border: string }) {
   const ref = useRegister(props.registry);
   const map = useLetterTexture(letter, face, ink, border);
+  const blank = useLetterTexture("", face, ink, border);
   const [rotation] = useState(randomRotation);
+  // The camera looks down at the blocks, so the letter goes on the top (and
+  // bottom/sides for when they tumble), not the front: one letter in view.
+  const faces = [map, map, map, map, blank, blank];
   return (
     <RigidBody ref={ref} position={props.position} rotation={rotation} colliders="cuboid" restitution={0.25} friction={0.8}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[size, size, size]} />
-        <meshStandardMaterial map={map} roughness={0.55} metalness={0.05} />
+        {faces.map((m, i) => (
+          <meshStandardMaterial key={i} attach={`material-${i}`} map={m} roughness={0.55} metalness={0.05} />
+        ))}
       </mesh>
     </RigidBody>
   );
@@ -297,10 +303,7 @@ function Envelope({ position, registry, paper, ink }: BodyProps & { paper: strin
 const BOUNDS = { x: 6.4, z: 4 };
 
 function Walls() {
-  // On wide screens the copy sits on the left: keep the toys out from under it.
-  const { size } = useThree();
-  const wide = size.width / size.height >= 1.3;
-  const leftX = wide ? -5.2 : -BOUNDS.x - 0.5;
+  const leftX = -BOUNDS.x - 0.5;
   return (
     <RigidBody type="fixed" colliders={false}>
       {/* Floor */}
@@ -380,12 +383,10 @@ function CameraRig() {
   const goal = useMemo(() => new THREE.Vector3(), []);
   useEffect(() => {
     const aspect = size.width / size.height;
-    // Wide screens: the copy sits on the left, so frame the toys on the right.
-    const wide = aspect >= 1.3;
-    const distance = aspect < 0.8 ? 33 : wide ? 22 : 25;
-    const shiftX = wide ? -4.6 : 0;
-    // Portrait: lift the play area above the copy at the bottom.
-    const shiftZ = aspect < 0.8 ? 5 : aspect < 1.3 ? 3 : 1.5;
+    // The scene has its own stage under the page title: frame it centred.
+    const distance = aspect < 0.8 ? 33 : aspect >= 1.3 ? 20 : 25;
+    const shiftX = 0;
+    const shiftZ = aspect < 0.8 ? 3 : 1.5;
     target.set(shiftX, 0, shiftZ);
     base.set(shiftX, distance * 0.68, distance * 0.62 + shiftZ);
     // Start already framed (no sweep from the default camera position).
@@ -475,15 +476,16 @@ function Scene({
     // Big blocks shrink a little for long words so they fit the play area.
     const bigSize = big.length > 5 ? 1.35 : 1.7;
     const bigGap = bigSize + 0.35;
-    // Props are spread across fixed spawn spots, left and right of the words.
+    // Props are spread across fixed spots, left and right of the words. Everything
+    // starts just above the floor and settles: no dramatic entrance drop.
     const spots: [number, number, number][] = [
-      [-2.9, 9, 1.5],
-      [4.2, 10, 1],
-      [4.2, 13, -2.4],
-      [-3.6, 12, -2.2],
-      [0, 16, 3],
-      [2.4, 18, 2.6],
-      [-2.4, 19, -2.8],
+      [-4.6, 1.4, 1.8],
+      [4.6, 1.4, 1.4],
+      [4.4, 1.6, -2.4],
+      [-4.4, 1.6, -2.4],
+      [0, 1.4, 3.3],
+      [2.8, 1.6, 3.2],
+      [-2.8, 1.6, 3.2],
     ];
     let spot = 0;
     const next = () => spots[spot++ % spots.length];
@@ -527,7 +529,7 @@ function Scene({
               face={palette.surface}
               ink={palette.accent}
               border={palette.accent}
-              position={[(i - (big.length - 1) / 2) * bigGap, 6 + i * 1.6, -1]}
+              position={[(i - (big.length - 1) / 2) * bigGap, bigSize / 2 + 0.4, -1]}
             />
           ))}
           {small.map((letter, i) => (
@@ -539,7 +541,7 @@ function Scene({
               face={palette.text}
               ink={palette.bg}
               border={palette.bg}
-              position={[(i - (small.length - 1) / 2) * 1.12, 12 + i * 0.7, 1.6]}
+              position={[(i - (small.length - 1) / 2) * 1.12, 0.9, 1.4]}
             />
           ))}
 
@@ -566,7 +568,7 @@ function Scene({
             <Marble
               key={`m-${i}`}
               registry={registry}
-              position={[-3 + (i % 5) * 1.5, 15 + i, 3 - Math.floor(i / 5) * 2]}
+              position={[-3 + (i % 5) * 1.5, 2.6 + Math.floor(i / 5) * 0.8, 3.4 - Math.floor(i / 5) * 6.8]}
               color={i % 2 ? palette.accent : palette.text}
             />
           ))}

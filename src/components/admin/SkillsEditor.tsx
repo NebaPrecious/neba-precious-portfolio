@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, Trash2 } from "lucide-react";
 import { ActionButton, ConfirmButton, SubmitButton, useFormAction } from "./ui";
 import { createSkill, deleteSkill, moveSkill, toggleSkillVisibility, updateSkill } from "@/server/actions/admin/taxonomy";
 
-type Skill = { id: string; name: string; note: string; visible: boolean; categoryId: string };
+type Skill = { id: string; name: string; note: string; noteFr: string; visible: boolean; categoryId: string };
 
 function SkillRow({ skill, first, last }: { skill: Skill; first: boolean; last: boolean }) {
   const { state, pending, onSubmit } = useFormAction(updateSkill, { status: "idle" });
@@ -16,6 +16,13 @@ function SkillRow({ skill, first, last }: { skill: Skill; first: boolean; last: 
       {skill.visible && <input type="hidden" name="visible" value="on" />}
       <input name="name" defaultValue={skill.name} aria-label="Skill name" maxLength={60} required style={skill.visible ? undefined : { opacity: 0.55 }} />
       <input name="note" defaultValue={skill.note} aria-label={`Note for ${skill.name}`} placeholder="Note (e.g. Learning)" maxLength={40} />
+      <input
+        name="noteFr"
+        defaultValue={skill.noteFr}
+        aria-label={`French note for ${skill.name}`}
+        placeholder="Note FR (optional)"
+        maxLength={40}
+      />
       <div className="skill-row-actions">
         <SubmitButton className="tool" pending={pending} pendingLabel="…">
           Save
@@ -59,6 +66,7 @@ function AddSkill({ categoryId }: { categoryId: string }) {
         <input type="hidden" name="categoryId" value={categoryId} />
         <input name="name" placeholder="Add a skill" aria-label="New skill name" maxLength={60} required />
         <input name="note" placeholder="Note (optional)" aria-label="Note" maxLength={40} style={{ flexBasis: "8rem" }} />
+        <input name="noteFr" placeholder="Note FR" aria-label="French note" maxLength={40} style={{ flexBasis: "7rem" }} />
         <SubmitButton className="btn btn-outline btn-sm" pendingLabel="Adding…">
           Add
         </SubmitButton>

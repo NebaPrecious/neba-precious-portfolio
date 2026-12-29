@@ -128,11 +128,12 @@ function Rig({ screens, palette }: { screens: Screen[]; palette: Palette }) {
   );
 
   return (
-    <group position={[wide ? 2.9 : 0, wide ? 0.2 : 1.2, 0]} scale={wide ? 0.82 : 0.52}>
+    // Centred in its own stage under the page title.
+    <group position={[0, 0, 0]} scale={wide ? 0.95 : size.width / size.height < 0.9 ? 0.42 : 0.55}>
       <PresentationControls
         global
         snap
-        rotation={[0, wide ? -0.25 : 0, 0]}
+        rotation={[0, 0, 0]}
         polar={[-0.25, 0.25]}
         azimuth={[-0.9, 0.9]}
         speed={1.6}

@@ -144,9 +144,9 @@ function Ring({ cards, eventSource, palette }: { cards: Card[]; eventSource: Rea
 
   return (
     <group
-      position={[wide ? 4.4 : 0, wide ? 0.2 : 2.2, wide ? -1 : -2]}
+      position={[0, 0, -1]}
       rotation={[0.1, 0, 0]}
-      scale={wide ? 0.82 : 0.74}
+      scale={wide ? 0.8 : 0.62}
     >
       {ringCards.map((card, i) => (
         <Frame

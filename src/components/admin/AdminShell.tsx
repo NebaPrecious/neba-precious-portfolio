@@ -9,7 +9,10 @@ import {
   ExternalLink,
   FileText,
   Images,
+  BriefcaseBusiness,
+  HandHelping,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -36,6 +39,8 @@ const groups = [
     items: [
       { href: "/admin/projects", label: "Projects", icon: Code2 },
       { href: "/admin/studio", label: "Studio", icon: Clapperboard },
+      { href: "/admin/experience", label: "Experience", icon: BriefcaseBusiness },
+      { href: "/admin/services", label: "Services", icon: HandHelping },
       { href: "/admin/skills", label: "Skills", icon: Sparkles },
     ],
   },
@@ -45,6 +50,7 @@ const groups = [
       { href: "/admin/profile", label: "Profile", icon: UserRound },
       { href: "/admin/cv", label: "CV", icon: FileText },
       { href: "/admin/inbox", label: "Inbox", icon: Inbox, badge: true },
+      { href: "/admin/account", label: "Password", icon: KeyRound },
     ],
   },
   {

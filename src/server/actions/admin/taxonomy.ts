@@ -44,15 +44,18 @@ export async function createCategory(_prev: FormState, fd: FormData): Promise<Fo
   return { status: "success", message: `Added “${name.data}”.` };
 }
 
-export async function renameCategory(id: string, name: string): Promise<{ error?: string }> {
+export async function renameCategory(id: string, name: string, nameFr = ""): Promise<{ error?: string }> {
   await requireAdmin();
   const parsedId = z.uuid().safeParse(id);
   const parsedName = nameSchema.safeParse(name);
-  if (!parsedId.success || !parsedName.success) return { error: parsedName.error?.issues[0]?.message ?? "Invalid." };
+  const parsedFr = z.string().trim().max(60, { error: "Keep the French name under 60 characters." }).safeParse(nameFr);
+  if (!parsedId.success || !parsedName.success || !parsedFr.success) {
+    return { error: parsedName.error?.issues[0]?.message ?? parsedFr.error?.issues[0]?.message ?? "Invalid." };
+  }
   try {
     await getDb()
       .update(schema.categories)
-      .set({ name: parsedName.data, slug: slugify(parsedName.data) })
+      .set({ name: parsedName.data, nameFr: parsedFr.data, slug: slugify(parsedName.data) })
       .where(eq(schema.categories.id, parsedId.data));
   } catch (error) {
     if (isUniqueViolation(error)) return { error: "A category with that name already exists." };
@@ -104,12 +107,18 @@ export async function moveCategory(id: string, direction: "up" | "down") {
 const skillSchema = z.object({
   name: nameSchema,
   note: z.string().trim().max(40, { error: "Keep the note short (e.g. “Learning”)." }),
+  noteFr: z.string().trim().max(40, { error: "Keep the French note short (e.g. « En apprentissage »)." }),
   categoryId: z.uuid({ error: "Choose a group." }),
 });
 
 export async function createSkill(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
-  const parsed = skillSchema.safeParse({ name: str(fd, "name"), note: str(fd, "note"), categoryId: str(fd, "categoryId") });
+  const parsed = skillSchema.safeParse({
+    name: str(fd, "name"),
+    note: str(fd, "note"),
+    noteFr: str(fd, "noteFr"),
+    categoryId: str(fd, "categoryId"),
+  });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
   const db = getDb();
   const [{ value }] = await db
@@ -124,7 +133,12 @@ export async function createSkill(_prev: FormState, fd: FormData): Promise<FormS
 export async function updateSkill(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const id = z.uuid().safeParse(str(fd, "id"));
-  const parsed = skillSchema.safeParse({ name: str(fd, "name"), note: str(fd, "note"), categoryId: str(fd, "categoryId") });
+  const parsed = skillSchema.safeParse({
+    name: str(fd, "name"),
+    note: str(fd, "note"),
+    noteFr: str(fd, "noteFr"),
+    categoryId: str(fd, "categoryId"),
+  });
   if (!id.success || !parsed.success) return { status: "error", message: parsed.error?.issues[0]?.message ?? "Invalid." };
   await getDb()
     .update(schema.skills)

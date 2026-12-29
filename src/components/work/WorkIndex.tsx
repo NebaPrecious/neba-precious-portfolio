@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import ProjectPlate from "./ProjectPlate";
 import type { CategoryDTO, ProjectDTO } from "@/lib/types";
 
@@ -11,6 +12,8 @@ export default function WorkIndex({
   projects: ProjectDTO[];
   categories: CategoryDTO[];
 }) {
+  const { locale, dict } = useI18n();
+  const t = dict.work;
   const [active, setActive] = useState<string | null>(null);
 
   const used = useMemo(
@@ -23,9 +26,9 @@ export default function WorkIndex({
     <>
       <div className="work-toolbar">
         {used.length > 1 ? (
-          <div className="chips" role="group" aria-label="Filter by category">
+          <div className="chips" role="group" aria-label={t.filterLabel}>
             <button type="button" className="chip" aria-pressed={active === null} onClick={() => setActive(null)}>
-              All <span className="count">{projects.length}</span>
+              {t.all} <span className="count">{projects.length}</span>
             </button>
             {used.map((c) => (
               <button
@@ -44,13 +47,20 @@ export default function WorkIndex({
           <span />
         )}
         <p className="work-count" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "project" : "projects"}
+          {shown.length} {shown.length === 1 ? t.project : t.projects}
         </p>
       </div>
 
       <div className="project-plates">
         {shown.map((project, i) => (
-          <ProjectPlate key={project.id} project={project} index={i} headingLevel="h2" priority={i === 0} />
+          <ProjectPlate
+            key={project.id}
+            project={project}
+            index={i}
+            headingLevel="h2"
+            priority={i === 0}
+            locale={locale}
+          />
         ))}
       </div>
     </>

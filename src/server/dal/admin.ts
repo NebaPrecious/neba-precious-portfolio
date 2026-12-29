@@ -33,7 +33,12 @@ export async function getOverview() {
     rows.filter((r) => !status || r.status === status).reduce((a, r) => a + Number(r.n), 0);
 
   const projectRows = await db
-    .select({ repo: schema.projects.repoUrl, demo: schema.projects.demoUrl })
+    .select({
+      repo: schema.projects.repoUrl,
+      demo: schema.projects.demoUrl,
+      access: schema.projects.codeAccess,
+      summaryFr: schema.projects.summaryFr,
+    })
     .from(schema.projects)
     .where(eq(schema.projects.status, "published"));
 
@@ -47,7 +52,9 @@ export async function getOverview() {
       hasCv: Boolean(profile?.cvId),
       hasOpenTo: (profile?.openTo.length ?? 0) > 0,
       hasStudioWork: sum(creative, "published") > 0,
-      projectsWithoutLinks: projectRows.filter((p) => !p.repo && !p.demo).length,
+      projectsWithoutLinks: projectRows.filter((p) => !p.demo && !(p.access === "public" && p.repo)).length,
+      projectsWithoutFrench: projectRows.filter((p) => !p.summaryFr.trim()).length,
+      hasFrenchBio: Boolean(profile?.shortBioFr.trim()),
     },
   };
 }
@@ -83,6 +90,7 @@ export async function listCategories(scope: "dev" | "studio" | "skill") {
 
   return rows.map((r) => ({
     ...toCategory(r)!,
+    nameFr: r.nameFr,
     usage: Number(usage.find((u) => u.id === r.id)?.n ?? 0),
   }));
 }
@@ -103,6 +111,7 @@ export async function getProjectForEdit(id: string) {
     where: eq(schema.projects.id, id),
     with: {
       cover: true,
+      video: true,
       technologies: { orderBy: (t, o) => [o.asc(t.sortOrder)] },
       gallery: { orderBy: (t, o) => [o.asc(t.sortOrder)], with: { media: true } },
     },
@@ -111,6 +120,7 @@ export async function getProjectForEdit(id: string) {
   return {
     ...row,
     cover: toMedia(row.cover),
+    video: toMedia(row.video),
     gallery: row.gallery.map((g) => toMedia(g.media)).filter((m): m is Media => m !== null),
     technologies: row.technologies.map((t) => t.name),
   };
@@ -185,7 +195,7 @@ export async function listMediaWithUsage(kind?: "image" | "video" | "document") 
       // Fully-qualified column names: drizzle renders bare names inside subqueries.
       usage: sql<number>`(
         (select count(*) from "profile" p where p.portrait_id = "media_assets"."id" or p.cv_id = "media_assets"."id")
-        + (select count(*) from "projects" pr where pr.cover_id = "media_assets"."id")
+        + (select count(*) from "projects" pr where pr.cover_id = "media_assets"."id" or pr.video_id = "media_assets"."id")
         + (select count(*) from "project_media" pm where pm.media_id = "media_assets"."id")
         + (select count(*) from "creative_projects" c where c.cover_id = "media_assets"."id" or c.video_id = "media_assets"."id")
       )::int`,
@@ -201,4 +211,19 @@ export async function listMediaWithUsage(kind?: "image" | "video" | "document") 
     createdAt: r.media.createdAt,
     usage: Number(r.usage),
   }));
+}
+
+/* ---- Experience & services ---------------------------------------------- */
+
+export async function listExperience() {
+  await requireAdmin();
+  return getDb()
+    .select()
+    .from(schema.experiences)
+    .orderBy(asc(schema.experiences.sortOrder), asc(schema.experiences.createdAt));
+}
+
+export async function listServices() {
+  await requireAdmin();
+  return getDb().select().from(schema.services).orderBy(asc(schema.services.sortOrder), asc(schema.services.createdAt));
 }

@@ -1,6 +1,242 @@
 /* ==========================================================================
-   Home — Play hero (interactive 3D), sticky split layout, cards, toolkit
+   Home: calm portrait hero, sticky split layout, cards, timeline, services
    ========================================================================== */
+
+/* ---- Hero ------------------------------------------------------------------ */
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-7) var(--space-8);
+}
+
+/* A soft mint glow behind the portrait; nothing moves except the cube. */
+.home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  top: 0;
+  width: min(60rem, 80%);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent 75%);
+  pointer-events: none;
+}
+
+.home-hero-grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .home-hero {
+    min-height: min(calc(100svh - var(--header-height)), 54rem);
+    display: grid;
+    align-items: center;
+  }
+
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-8);
+  }
+}
+
+.home-hero-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.home-hero-name {
+  margin-top: var(--space-5);
+  font-size: clamp(3rem, 1.6rem + 5.6vw, 6.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.home-hero-titles {
+  margin-top: var(--space-4);
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--accent-text);
+}
+
+.home-hero-intro {
+  margin-top: var(--space-5);
+  max-width: 36rem;
+  font-size: var(--step-1);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.home-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-6);
+}
+
+.home-hero-visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 26rem);
+}
+
+.home-hero-portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 2rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.home-hero-portrait img {
+  object-position: center 20%;
+}
+
+/* Thin mint frame offset behind the portrait. */
+.home-hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+  z-index: -1;
+  border: 1px solid color-mix(in oklch, var(--accent) 45%, transparent);
+  border-radius: 2rem;
+}
+
+/* ---- Split cube: the one small 3D accent, CSS only ------------------------ */
+
+.split-cube {
+  --s: clamp(3.4rem, 7vw, 5rem);
+  position: absolute;
+  left: calc(var(--s) * -0.55);
+  bottom: calc(var(--s) * 0.6);
+  width: var(--s);
+  height: var(--s);
+  perspective: 600px;
+  pointer-events: none;
+}
+
+.split-cube-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(38deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .split-cube-inner {
+    animation: cube-drift 22s linear infinite;
+  }
+}
+
+@keyframes cube-drift {
+  from {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+
+.split-cube .face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklch, var(--accent) 70%, transparent);
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, var(--inverse-text) 82%, var(--accent));
+  backface-visibility: visible;
+}
+
+.split-cube .face.front  { transform: translateZ(calc(var(--s) / 2)); background: var(--accent); }
+.split-cube .face.back   { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); background: var(--accent); }
+.split-cube .face.right  { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.split-cube .face.left   { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.split-cube .face.top    { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in oklch, var(--accent) 55%, var(--bg)); }
+.split-cube .face.bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+
+/* Phones: portrait on top, then a clear name, intro and buttons. */
+@media (max-width: 899px) {
+  .home-hero {
+    padding-block: var(--space-4) var(--space-7);
+  }
+
+  .home-hero-grid {
+    gap: var(--space-5);
+  }
+
+  .home-hero-visual {
+    order: -1;
+    justify-self: start;
+    width: min(46vw, 12.5rem);
+    margin-left: 0.4rem;
+  }
+
+  .home-hero-portrait,
+  .home-hero-visual::before {
+    border-radius: 1.5rem;
+  }
+
+  .home-hero-visual::before {
+    inset: 0.75rem -0.75rem -0.75rem 0.75rem;
+  }
+
+  .split-cube {
+    --s: 2.8rem;
+    left: auto;
+    right: calc(var(--s) * -1.5);
+    bottom: 24%;
+  }
+
+  .home-hero-status {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    max-width: 100%;
+    font-size: clamp(0.7rem, 3.2vw, 0.8rem);
+  }
+
+  .home-hero-name {
+    margin-top: var(--space-3);
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+  }
+
+  .home-hero-titles {
+    margin-top: var(--space-2);
+    font-size: 1.1rem;
+  }
+
+  .home-hero-intro {
+    margin-top: var(--space-3);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .home-hero-ctas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    margin-top: var(--space-5);
+  }
+
+  .home-hero-ctas .btn {
+    justify-content: center;
+  }
+}
 
 /* ---- Split layout (sticky identity column) ------------------------------- */
 
@@ -28,16 +264,7 @@
   }
 }
 
-.split-name {
-  font-size: clamp(2.4rem, 1.6rem + 2.6vw, 3.6rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--text);
-}
-
 .split-title {
-  margin-top: var(--space-3);
   font-size: var(--step-1);
   font-weight: 600;
   color: var(--text);
@@ -127,39 +354,6 @@
 /* Right column */
 .split-section + .split-section {
   margin-top: var(--space-9);
-}
-
-.split-heading {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-
-/* Mobile/tablet: the section label sticks while you scroll the section. */
-@media (max-width: 1023px) {
-  .split-heading {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 5;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 0.9rem var(--gutter);
-    background: color-mix(in oklch, var(--bg) 82%, transparent);
-    backdrop-filter: blur(8px);
-    margin-bottom: var(--space-4);
-  }
-}
-
-@media (min-width: 1024px) {
-  .split-heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
 }
 
 .split-prose {
@@ -423,4 +617,147 @@
 
 .capability .tag {
   padding: 0.05rem 0.45rem;
+}
+
+/* ---- Experience timeline ---------------------------------------------------- */
+
+.timeline {
+  list-style: none;
+  display: grid;
+  border-left: 1px solid var(--line-strong);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0 0 var(--space-6) var(--space-5);
+}
+
+.timeline > li:last-child .timeline-item {
+  padding-bottom: 0;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -0.4rem;
+  top: 0.35rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.timeline-when {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.timeline-role {
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.timeline-org {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--text-2);
+}
+
+.timeline-loc {
+  color: var(--text-3);
+}
+
+.timeline-kind {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--step--2);
+  color: var(--text-3);
+}
+
+.timeline-text {
+  margin-top: 0.35rem;
+  max-width: 56ch;
+  font-size: var(--step--1);
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+/* ---- Services ----------------------------------------------------------------- */
+
+.services {
+  list-style: none;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.service {
+  position: relative;
+  height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--surface) 55%, transparent);
+  transition: border-color var(--dur-2) ease, transform var(--dur-2) var(--ease-out);
+}
+
+.service:hover,
+.service:focus-within {
+  border-color: color-mix(in oklch, var(--accent) 55%, transparent);
+}
+
+@media (hover: hover) {
+  .service:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.service-title {
+  margin-top: 0.4rem;
+  font-size: var(--step-1);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.service-title a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.service-arrow {
+  color: var(--text-3);
+  transition: transform var(--dur-2) var(--ease-out), color var(--dur-2) ease;
+}
+
+.service:hover .service-arrow {
+  color: var(--accent-text);
+  transform: translate(2px, -2px);
+}
+
+.service-text {
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--text-2);
 }

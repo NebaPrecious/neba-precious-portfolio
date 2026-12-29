@@ -32,8 +32,15 @@ const projectSchema = z.object({
   stage: z.string().trim().max(80),
   role: z.string().trim().max(120),
   confidentialityNote: z.string().trim().max(600),
+  summaryFr: z.string().trim().max(400, { error: "Keep the description under 400 characters." }),
+  bodyFr: z.string().trim().max(10000),
+  stageFr: z.string().trim().max(80),
+  roleFr: z.string().trim().max(120),
+  confidentialityNoteFr: z.string().trim().max(600),
   categoryId: uuidOrNull,
   coverId: uuidOrNull,
+  videoId: uuidOrNull,
+  codeAccess: z.enum(["public", "on_request", "private"], { error: "Choose how visitors can see the code." }),
   repoUrl: optionalUrl,
   demoUrl: optionalUrl,
   year: yearField,
@@ -60,8 +67,15 @@ export async function saveProject(_prev: FormState, fd: FormData): Promise<FormS
     stage: str(fd, "stage"),
     role: str(fd, "role"),
     confidentialityNote: str(fd, "confidentialityNote"),
+    summaryFr: str(fd, "summaryFr"),
+    bodyFr: str(fd, "bodyFr"),
+    stageFr: str(fd, "stageFr"),
+    roleFr: str(fd, "roleFr"),
+    confidentialityNoteFr: str(fd, "confidentialityNoteFr"),
     categoryId: str(fd, "categoryId"),
     coverId: str(fd, "coverId"),
+    videoId: str(fd, "videoId"),
+    codeAccess: str(fd, "codeAccess") || "on_request",
     repoUrl: str(fd, "repoUrl"),
     demoUrl: str(fd, "demoUrl"),
     year: str(fd, "year"),
@@ -75,6 +89,13 @@ export async function saveProject(_prev: FormState, fd: FormData): Promise<FormS
   const galleryIds = uuidList(str(fd, "galleryIds"));
   const featured = bool(fd, "featured");
   const data = parsed.data;
+  if (data.codeAccess === "public" && !data.repoUrl) {
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields.",
+      fields: { repoUrl: "Add the public repository link, or choose \"Available on request\"." },
+    };
+  }
   const db = getDb();
 
   try {

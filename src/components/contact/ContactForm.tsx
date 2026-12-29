@@ -2,18 +2,30 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { submitEnquiry, type ContactState } from "@/server/actions/contact";
 import { enquiryTypes } from "@/lib/validation";
 
 const initial: ContactState = { status: "idle" };
 
+type Prefill = { type?: string; subject?: string };
+
 /** Remounting with a new key resets the action state for "send another". */
-export default function ContactForm({ email }: { email: string }) {
+export default function ContactForm({ email, prefill }: { email: string; prefill?: Prefill }) {
   const [round, setRound] = useState(0);
-  return <ContactFormInner key={round} email={email} onReset={() => setRound((r) => r + 1)} />;
+  return (
+    <ContactFormInner
+      key={round}
+      email={email}
+      prefill={round === 0 ? prefill : undefined}
+      onReset={() => setRound((r) => r + 1)}
+    />
+  );
 }
 
-function ContactFormInner({ email, onReset }: { email: string; onReset: () => void }) {
+function ContactFormInner({ email, prefill, onReset }: { email: string; prefill?: Prefill; onReset: () => void }) {
+  const { locale, dict } = useI18n();
+  const t = dict.form;
   const [state, action, pending] = useActionState(submitEnquiry, initial);
   const startedAt = useRef(0);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -35,24 +47,22 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
         <span className="form-success-icon" aria-hidden="true">
           <Check size={22} />
         </span>
-        <h2>Message received.</h2>
-        <p>
-          Thank you for reaching out. I read every message and will reply to the email address you
-          provided, usually within a few days.
-        </p>
+        <h2>{t.successTitle}</h2>
+        <p>{t.successText}</p>
         <button
           type="button"
           className="btn btn-outline"
           onClick={onReset}
         >
-          Send another message
+          {t.sendAnother}
         </button>
       </div>
     );
   }
 
   const errors = state.status === "error" ? state.fields ?? {} : {};
-  const values = state.status === "error" ? state.values ?? {} : {};
+  const values: Partial<Record<"name" | "email" | "type" | "subject" | "message", string>> =
+    state.status === "error" ? state.values ?? {} : prefill ?? {};
 
   const describe = (field: keyof typeof errors) => (errors[field] ? `${field}-error` : undefined);
 
@@ -62,6 +72,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
       noValidate
       action={(formData) => {
         formData.set("startedAt", String(startedAt.current));
+        formData.set("locale", locale);
         action(formData);
       }}
     >
@@ -81,7 +92,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
 
       <div className="form-row">
         <div className="field">
-          <label htmlFor="name">Name</label>
+          <label htmlFor="name">{t.name}</label>
           <input
             id="name"
             name="name"
@@ -100,7 +111,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
         </div>
 
         <div className="field">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t.email}</label>
           <input
             id="email"
             name="email"
@@ -122,18 +133,18 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
       </div>
 
       <fieldset className="field">
-        <legend>What is this about?</legend>
+        <legend>{t.about}</legend>
         <div className="radio-chips" aria-describedby={describe("type")}>
-          {enquiryTypes.map((t) => (
-            <label key={t.value} className="radio-chip">
+          {enquiryTypes.map((type) => (
+            <label key={type.value} className="radio-chip">
               <input
                 type="radio"
                 name="type"
-                value={t.value}
+                value={type.value}
                 required
-                defaultChecked={values.type === t.value}
+                defaultChecked={values.type === type.value}
               />
-              <span>{t.label}</span>
+              <span>{t.types[type.value]}</span>
             </label>
           ))}
         </div>
@@ -145,7 +156,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
       </fieldset>
 
       <div className="field">
-        <label htmlFor="subject">Subject</label>
+        <label htmlFor="subject">{t.subject}</label>
         <input
           id="subject"
           name="subject"
@@ -163,7 +174,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
       </div>
 
       <div className="field">
-        <label htmlFor="message">Message</label>
+        <label htmlFor="message">{t.message}</label>
         <textarea
           id="message"
           name="message"
@@ -176,7 +187,7 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
           aria-describedby={["message-hint", describe("message")].filter(Boolean).join(" ")}
         />
         <p className="field-hint" id="message-hint">
-          A few lines about the project, role or idea. Timelines and links help.
+          {t.messageHint}
         </p>
         {errors.message && (
           <p className="field-error" id="message-error">
@@ -185,9 +196,9 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
         )}
       </div>
 
-      {/* Spam traps — hidden from people and assistive tech. */}
+      {/* Spam traps: hidden from people and assistive tech. */}
       <div className="hp" aria-hidden="true">
-        <label htmlFor="website">Leave this field empty</label>
+        <label htmlFor="website">{t.honeypot}</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
@@ -195,15 +206,15 @@ function ContactFormInner({ email, onReset }: { email: string; onReset: () => vo
         <button type="submit" className="btn btn-accent" disabled={pending} aria-disabled={pending}>
           {pending ? (
             <>
-              <LoaderCircle className="spin" size={16} aria-hidden="true" /> Sending…
+              <LoaderCircle className="spin" size={16} aria-hidden="true" /> {t.sending}
             </>
           ) : (
             <>
-              Send message <ArrowRight className="arrow-right" size={16} aria-hidden="true" />
+              {t.send} <ArrowRight className="arrow-right" size={16} aria-hidden="true" />
             </>
           )}
         </button>
-        <p className="field-hint">Your details are only used to reply to you.</p>
+        <p className="field-hint">{t.privacy}</p>
       </div>
     </form>
   );

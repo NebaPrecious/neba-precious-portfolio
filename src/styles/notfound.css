@@ -1,0 +1,25 @@
+/* Standalone 404 (global-not-found.tsx): renders outside the site layout. */
+.nf {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  gap: var(--space-5);
+  padding-block: var(--space-9);
+}
+.nf-title {
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.nf-fr {
+  color: var(--text-2);
+}
+.nf-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-3);
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import MediaField from "./MediaField";
-import { CharCount, SubmitButton, useFormAction } from "./ui";
+import { CharCount, FrenchPanel, SubmitButton, useFormAction } from "./ui";
 import { saveProfile } from "@/server/actions/admin/profile";
 import type { Media, SocialLink } from "@/lib/types";
 
@@ -25,6 +25,14 @@ export type ProfileValues = {
   availabilityNote: string;
   socials: SocialLink[];
   portrait: Media | null;
+  titlesFr: string[];
+  heroIntroFr: string;
+  shortBioFr: string;
+  longBioFr: string;
+  engineeringApproachFr: string;
+  creativeApproachFr: string;
+  openToFr: string[];
+  availabilityNoteFr: string;
 };
 
 type Field = keyof ProfileValues | "portraitId";
@@ -99,6 +107,30 @@ export default function ProfileForm({ values }: { values: ProfileValues }) {
               <p className="field-hint">Comma-separated. Hidden on the site when empty.</p>
             </div>
           </section>
+
+          <FrenchPanel open={Boolean(values.shortBioFr)}>
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="title1Fr">Title 1 (French)</label>
+                <input id="title1Fr" name="title1Fr" defaultValue={values.titlesFr[0] ?? ""} maxLength={60} placeholder="Ingénierie logicielle" />
+              </div>
+              <div className="field">
+                <label htmlFor="title2Fr">Title 2 (French)</label>
+                <input id="title2Fr" name="title2Fr" defaultValue={values.titlesFr[1] ?? ""} maxLength={60} placeholder="Création visuelle" />
+              </div>
+            </div>
+            {text("heroIntroFr", "Hero introduction (French)", { rows: 3, max: 400 })}
+            {text("shortBioFr", "Short biography (French)", { rows: 3, max: 400 })}
+            {text("longBioFr", "Longer biography (French)", { rows: 8, max: 6000, hint: "Blank line between paragraphs." })}
+            {text("engineeringApproachFr", "Approach to engineering (French)", { rows: 3, max: 1200 })}
+            {text("creativeApproachFr", "Approach to visual work (French)", { rows: 3, max: 1200 })}
+            <div className="field">
+              <label htmlFor="openToFr">Open to (French)</label>
+              <input id="openToFr" name="openToFr" defaultValue={values.openToFr.join(", ")} placeholder="Missions freelance, Postes à temps plein" />
+              <p className="field-hint">Comma-separated.</p>
+            </div>
+            {text("availabilityNoteFr", "Availability note (French)", { max: 200 })}
+          </FrenchPanel>
 
           <section className="panel admin-form" aria-label="Social links">
             <div className="panel-head">

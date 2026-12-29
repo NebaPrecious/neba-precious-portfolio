@@ -2,6 +2,8 @@ import Link from "next/link";
 import Doodle from "@/components/animations/Doodle";
 import { cacheLife } from "next/cache";
 import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
+import { localePath, type Locale } from "@/i18n/config";
+import { dictionaryFor } from "@/i18n/dictionaries";
 import { navigation } from "@/lib/site";
 import type { ProfileDTO } from "@/lib/types";
 
@@ -11,19 +13,22 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export default function SiteFooter({ profile }: { profile: ProfileDTO }) {
+export default function SiteFooter({ profile, locale }: { profile: ProfileDTO; locale: Locale }) {
+  const dict = dictionaryFor(locale);
+  const t = dict.footer;
+  const href = (path: string) => localePath(locale, path);
   return (
     <footer className="site-footer theme-dark">
       <div className="wrap">
         <div className="footer-cta">
           <div>
             <p className="eyebrow">
-              <span className="eyebrow-index">05</span> Contact
+              <span className="eyebrow-index">05</span> {t.eyebrow}
             </p>
             <h2 style={{ marginTop: "var(--space-4)" }}>
-              Have something worth{" "}
+              {t.headingA}{" "}
               <span className="doodle-wrap">
-                making
+                {t.headingB}
                 <Doodle kind="loop" color="var(--accent)" width={4} />
               </span>
               <span className="accent">?</span>
@@ -33,14 +38,14 @@ export default function SiteFooter({ profile }: { profile: ProfileDTO }) {
             </a>
           </div>
           <div className="footer-cta-actions">
-            <Link className="btn" href="/contact">
-              Start an enquiry
+            <Link className="btn" href={href("/contact")}>
+              {t.startEnquiry}
               <ArrowRight className="arrow-right" size={16} aria-hidden="true" />
             </Link>
             {profile.cv && (
               <a className="btn btn-outline" href="/cv" target="_blank" rel="noopener">
                 <Download size={16} aria-hidden="true" />
-                Download CV
+                {t.downloadCv}
               </a>
             )}
           </div>
@@ -49,30 +54,29 @@ export default function SiteFooter({ profile }: { profile: ProfileDTO }) {
         <div className="footer-grid">
           <div className="footer-brands">
             <p>
-              <strong>{profile.devBrand}</strong>: software engineering and digital products.
+              <strong>{profile.devBrand}</strong>: {t.devLine}
             </p>
             <p>
-              <strong>{profile.studioBrand}</strong>: video editing, videography and social media
-              creatives.
+              <strong>{profile.studioBrand}</strong>: {t.studioLine}
             </p>
           </div>
 
-          <nav aria-label="Footer">
-            <h3 className="eyebrow">Index</h3>
+          <nav aria-label={t.nav}>
+            <h3 className="eyebrow">{t.index}</h3>
             <ul>
               <li>
-                <Link href="/">Home</Link>
+                <Link href={href("/")}>{dict.nav.home}</Link>
               </li>
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link href={href(item.href)}>{dict.nav[item.key]}</Link>
                 </li>
               ))}
             </ul>
           </nav>
 
           <div>
-            <h3 className="eyebrow">Elsewhere</h3>
+            <h3 className="eyebrow">{t.elsewhere}</h3>
             <ul>
               {profile.socials.map((s) => (
                 <li key={s.url}>
@@ -86,7 +90,7 @@ export default function SiteFooter({ profile }: { profile: ProfileDTO }) {
           </div>
 
           <div>
-            <h3 className="eyebrow">Based in</h3>
+            <h3 className="eyebrow">{t.basedIn}</h3>
             <ul>
               <li>{profile.location}</li>
               <li className="muted mono">UTC+1 · WAT</li>
@@ -98,9 +102,11 @@ export default function SiteFooter({ profile }: { profile: ProfileDTO }) {
           <span>
             © <CurrentYear /> {profile.fullName}
           </span>
-          <span>Designed &amp; built by {profile.devBrand}</span>
+          <span>
+            {t.builtBy} {profile.devBrand}
+          </span>
           <a href="#top" className="link-arrow">
-            Back to top ↑
+            {t.backToTop}
           </a>
         </div>
       </div>

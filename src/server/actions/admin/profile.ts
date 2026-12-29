@@ -29,6 +29,12 @@ const profileSchema = z.object({
   email: z.string().trim().max(254).pipe(z.email({ error: "Enter a valid email address." })),
   availability: z.enum(["available", "limited", "unavailable"]),
   availabilityNote: text(200, "Availability note"),
+  heroIntroFr: text(400, "French hero introduction"),
+  shortBioFr: text(400, "French short biography"),
+  longBioFr: text(6000, "French long biography"),
+  engineeringApproachFr: text(1200, "French engineering approach"),
+  creativeApproachFr: text(1200, "French creative approach"),
+  availabilityNoteFr: text(200, "French availability note"),
   portraitId: uuidOrNull,
 });
 
@@ -55,6 +61,8 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
     return { status: "error", message: "Add at least one professional title.", fields: { titles: "Required." } };
   }
   const openTo = list(str(fd, "openTo"), { max: 10, maxLength: 60 });
+  const titlesFr = [str(fd, "title1Fr"), str(fd, "title2Fr")].map((t) => t.trim().slice(0, 60)).filter(Boolean);
+  const openToFr = list(str(fd, "openToFr"), { max: 10, maxLength: 60 });
 
   const labels = fd.getAll("socialLabel").map(String);
   const urls = fd.getAll("socialUrl").map(String);
@@ -74,7 +82,7 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
 
   await getDb()
     .update(schema.profile)
-    .set({ ...parsed.data, titles, openTo, socials })
+    .set({ ...parsed.data, titles, openTo, titlesFr, openToFr, socials })
     .where(eq(schema.profile.id, 1));
 
   revalidate();

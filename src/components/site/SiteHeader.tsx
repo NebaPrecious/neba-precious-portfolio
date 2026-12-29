@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import LanguageSwitch from "./LanguageSwitch";
 import ThemeToggle from "./ThemeToggle";
+import { useI18n } from "@/i18n/client";
+import { stripLocale } from "@/i18n/config";
 import { navigation } from "@/lib/site";
 
 function isActive(pathname: string, href: string) {
@@ -16,7 +19,8 @@ function isActive(pathname: string, href: string) {
  * and returns when scrolling up; navigation lives in <MobileDock>.
  */
 export default function SiteHeader({ name }: { name: string }) {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const { dict, href } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -51,20 +55,20 @@ export default function SiteHeader({ name }: { name: string }) {
       data-hidden={hidden}
     >
       <div className="wrap site-header-inner">
-        <Link href="/" className="wordmark" aria-label={`${name}, home`}>
+        <Link href={href("/")} className="wordmark" aria-label={`${name}, ${dict.nav.homeAria}`}>
           <span className="split-mark" aria-hidden="true" />
           {name}
         </Link>
 
-        <nav className="site-nav" aria-label="Primary">
+        <nav className="site-nav" aria-label={dict.nav.primary}>
           <ul>
             {navigation.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+                <Link href={href(item.href)} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
                   <span className="mono" aria-hidden="true">
                     {item.index}
                   </span>
-                  {item.label}
+                  {dict.nav[item.key]}
                 </Link>
               </li>
             ))}
@@ -72,6 +76,7 @@ export default function SiteHeader({ name }: { name: string }) {
         </nav>
 
         <div className="header-actions">
+          <LanguageSwitch />
           <ThemeToggle />
         </div>
       </div>

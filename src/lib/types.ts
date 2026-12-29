@@ -61,10 +61,16 @@ export type ProjectDTO = {
   technologies: string[];
   repoUrl: string | null;
   demoUrl: string | null;
+  /** How visitors can see the source: public link, on request, or not at all. */
+  codeAccess: CodeAccess;
+  /** Optional demo video for projects without (or alongside) screenshots. */
+  video: Media | null;
   year: number | null;
   featured: boolean;
   isSample: boolean;
 };
+
+export type CodeAccess = "public" | "on_request" | "private";
 
 export type CreativeDTO = {
   id: string;
@@ -86,4 +92,27 @@ export type CreativeDTO = {
 export type SkillGroupDTO = {
   category: CategoryDTO;
   skills: { id: string; name: string; note: string }[];
+};
+
+export type ExperienceKind = "work" | "internship" | "freelance" | "education" | "volunteer";
+
+export type ExperienceDTO = {
+  id: string;
+  kind: ExperienceKind;
+  role: string;
+  organization: string;
+  location: string;
+  start: string;
+  /** Empty string means "present". */
+  end: string;
+  description: string;
+  url: string | null;
+};
+
+export type ServiceDTO = {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  enquiryType: string;
 };

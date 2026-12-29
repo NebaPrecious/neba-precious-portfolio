@@ -295,6 +295,109 @@
   justify-self: start;
 }
 
+/* ---- Page intro: the first thing on every inner page --------------------- */
+/* Title first, large and alone. Nothing competes with it. */
+
+.page-intro {
+  padding-top: var(--space-8);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+.kicker-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 1.6rem;
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.page-title {
+  margin-top: var(--space-4);
+  max-width: 18ch;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.page-lede {
+  margin-top: var(--space-5);
+  max-width: 42rem;
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.page-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-6);
+}
+
+/* ---- Section title: clearly the biggest thing in its section ------------- */
+
+.section-title-block {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.section-title {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.section-title-block .section-lede {
+  max-width: 40rem;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+@media (max-width: 700px) {
+  .page-intro {
+    padding-top: var(--space-6);
+  }
+
+  .page-title {
+    font-size: clamp(2.3rem, 10.5vw, 3.2rem);
+  }
+
+  .page-lede {
+    font-size: 1.05rem;
+  }
+
+  .page-ctas .btn {
+    flex: 1 1 auto;
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 8vw, 2.2rem);
+  }
+}
+
 /* ---- Header -------------------------------------------------------------- */
 
 .site-header {
@@ -425,6 +528,36 @@
 
 .icon-button:hover {
   border-color: var(--text);
+}
+
+/* Language switch: "EN / FR" pill, the active one bright. */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 2.5rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: border-color var(--dur-1) ease, color var(--dur-1) ease;
+}
+
+.lang-switch:hover {
+  border-color: var(--text);
+  color: var(--text-2);
+}
+
+.lang-switch [data-active="true"] {
+  color: var(--text);
+}
+
+.lang-switch-sep {
+  opacity: 0.5;
 }
 
 /* Theme toggle: sun/moon cross-fade */
@@ -898,4 +1031,88 @@
   to {
     transform: translateY(125vh) rotate(var(--r, 180deg));
   }
+}
+
+/* ---- Auto-designed project cover (no screenshot yet) --------------------- */
+
+.pcover {
+  --tone: oklch(0.86 0.13 172);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  padding: clamp(0.9rem, 3%, 2rem);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--tone) 34%, transparent), transparent 60%),
+    linear-gradient(160deg, oklch(0.27 0.055 262), oklch(0.19 0.045 262));
+  color: oklch(0.95 0.02 255);
+  container-type: inline-size;
+}
+
+.pcover[data-tone="sky"] { --tone: oklch(0.78 0.12 235); }
+.pcover[data-tone="violet"] { --tone: oklch(0.72 0.14 295); }
+.pcover[data-tone="gold"] { --tone: oklch(0.83 0.13 88); }
+.pcover[data-tone="coral"] { --tone: oklch(0.74 0.14 30); }
+
+.pcover-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom left, black, transparent 75%);
+}
+
+.pcover-orb {
+  position: absolute;
+  right: -12%;
+  top: -18%;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklch, var(--tone) 55%, transparent);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 18px color-mix(in oklch, var(--tone) 8%, transparent);
+}
+
+.pcover-mono {
+  position: absolute;
+  left: clamp(0.9rem, 3%, 2rem);
+  top: clamp(0.7rem, 3%, 1.8rem);
+  font-size: clamp(1.4rem, 16cqi, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--tone);
+}
+
+.pcover-text {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pcover-name {
+  font-size: clamp(1rem, 7cqi, 2.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pcover-stack {
+  font-size: clamp(0.62rem, 3.2cqi, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: oklch(0.95 0.02 255 / 0.7);
+}
+
+.pcover[data-size="thumb"] {
+  place-items: center;
+  align-content: center;
+}
+
+.pcover[data-size="thumb"] .pcover-mono {
+  position: static;
+  font-size: clamp(1.2rem, 30cqi, 2.4rem);
 }
