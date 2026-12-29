@@ -171,7 +171,10 @@ export async function deleteMedia(id: string): Promise<{ ok: true } | { error: s
       .select({ id: schema.profile.id })
       .from(schema.profile)
       .where(or(eq(schema.profile.portraitId, asset.id), eq(schema.profile.cvId, asset.id))),
-    db.select({ id: schema.projects.id }).from(schema.projects).where(eq(schema.projects.coverId, asset.id)),
+    db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(or(eq(schema.projects.coverId, asset.id), eq(schema.projects.videoId, asset.id))),
     db.select({ id: schema.projectMedia.projectId }).from(schema.projectMedia).where(eq(schema.projectMedia.mediaId, asset.id)),
     db
       .select({ id: schema.creativeProjects.id })

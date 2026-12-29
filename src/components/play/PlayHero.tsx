@@ -27,26 +27,29 @@ function canPlay() {
 }
 
 /**
- * Hero with an interactive 3D scene behind the copy. Every page gets a
- * different idea (toy box, devices, orbit, lanyard). Until — or unless —
- * the scene loads, a static composition is shown so the hero is never empty.
+ * An interactive 3D scene in its own stage, placed under the page title so
+ * it never sits behind text. Every page gets a different idea (toy box,
+ * devices, orbit, lanyard). Until (or unless) the scene loads, a static
+ * composition is shown so the stage is never empty.
  */
 export default function PlayHero({
   scene,
   children,
-  variant = "full",
   className = "",
-  labelledBy = "hero-title",
+  label,
   fallbackWord,
+  minWidth,
 }: {
   scene: SceneSpec;
-  children: React.ReactNode;
-  /** "full" = landing (viewport height), "page" = shorter hero for inner pages. */
-  variant?: "full" | "page";
+  /** Optional overlay inside the stage (rare; page titles live above it). */
+  children?: React.ReactNode;
   className?: string;
-  labelledBy?: string;
+  /** Accessible name for the stage region. */
+  label?: string;
   /** Letters for the static fallback (defaults to the toy box's first word). */
   fallbackWord?: string;
+  /** Only load the 3D scene at or above this viewport width (px). */
+  minWidth?: number;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const apiRef = useRef<PlaygroundHandle | null>(null);
@@ -61,6 +64,7 @@ export default function PlayHero({
 
   useEffect(() => {
     if (!canPlay()) return;
+    if (minWidth && !window.matchMedia(`(min-width: ${minWidth}px)`).matches) return;
     const start = () => setEnabled(true);
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1500 });
@@ -68,7 +72,7 @@ export default function PlayHero({
     }
     const id = setTimeout(start, 600);
     return () => clearTimeout(id);
-  }, []);
+  }, [minWidth]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -90,14 +94,15 @@ export default function PlayHero({
   const common = { eventSource: sectionRef, paused: !visible, onReady: () => setReady(true) };
 
   return (
-    <section
-      ref={sectionRef}
-      className={`play-hero ${className}`.trim()}
-      data-variant={variant}
+    <div
+      ref={sectionRef as React.RefObject<HTMLDivElement>}
+      className={`play-stage ${className}`.trim()}
       data-scene={scene.type}
       data-playing={enabled && ready}
       onPointerDown={onPointerDown}
-      aria-labelledby={labelledBy}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
     >
       {word && (
         <div className="play-fallback" aria-hidden="true">
@@ -119,7 +124,6 @@ export default function PlayHero({
       )}
 
       {children}
-
-    </section>
+    </div>
   );
 }

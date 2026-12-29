@@ -5,11 +5,12 @@ import { ArrowDown, ArrowUp, Check, Pencil, Trash2, X } from "lucide-react";
 import { ActionButton, ConfirmButton, SubmitButton } from "./ui";
 import { createCategory, deleteCategory, moveCategory, renameCategory } from "@/server/actions/admin/taxonomy";
 
-type Cat = { id: string; name: string; usage: number };
+type Cat = { id: string; name: string; nameFr: string; usage: number };
 
 function CategoryRow({ cat, first, last, unit }: { cat: Cat; first: boolean; last: boolean; unit: string }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(cat.name);
+  const [nameFr, setNameFr] = useState(cat.nameFr);
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -18,23 +19,43 @@ function CategoryRow({ cat, first, last, unit }: { cat: Cat; first: boolean; las
         {editing ? (
           <div className="inline-form">
             <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Category name" maxLength={60} />
+            <input
+              value={nameFr}
+              onChange={(e) => setNameFr(e.target.value)}
+              aria-label="French name (optional)"
+              placeholder="French (optional)"
+              maxLength={60}
+            />
             <ActionButton
               label="Save name"
               action={async () => {
-                const r = await renameCategory(cat.id, name);
+                const r = await renameCategory(cat.id, name, nameFr);
                 if (r.error) setError(r.error);
                 else setEditing(false);
               }}
             >
               <Check size={14} aria-hidden="true" />
             </ActionButton>
-            <button type="button" className="tool" aria-label="Cancel" onClick={() => { setEditing(false); setName(cat.name); }}>
+            <button
+              type="button"
+              className="tool"
+              aria-label="Cancel"
+              onClick={() => {
+                setEditing(false);
+                setName(cat.name);
+                setNameFr(cat.nameFr);
+              }}
+            >
               <X size={14} aria-hidden="true" />
             </button>
           </div>
         ) : (
           <div className="row-title">
-            {cat.name} <span className="badge badge-muted">{cat.usage} {unit}</span>
+            {cat.name}
+            {cat.nameFr ? <span className="muted"> / {cat.nameFr}</span> : <span className="badge badge-muted">no French name</span>}
+            <span className="badge badge-muted">
+              {cat.usage} {unit}
+            </span>
           </div>
         )}
         {error && <p className="field-error">{error}</p>}

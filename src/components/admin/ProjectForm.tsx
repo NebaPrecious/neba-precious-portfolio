@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import MediaField, { GalleryField } from "./MediaField";
-import { CharCount, SubmitButton, useFormAction } from "./ui";
+import { CharCount, FrenchPanel, SubmitButton, useFormAction } from "./ui";
 import { saveProject } from "@/server/actions/admin/projects";
 import { slugify } from "@/lib/validation";
-import type { Media } from "@/lib/types";
+import type { CodeAccess, Media } from "@/lib/types";
 
 export type ProjectFormValues = {
   id?: string;
@@ -17,8 +17,15 @@ export type ProjectFormValues = {
   stage: string;
   role: string;
   confidentialityNote: string;
+  summaryFr: string;
+  bodyFr: string;
+  stageFr: string;
+  roleFr: string;
+  confidentialityNoteFr: string;
   categoryId: string | null;
   cover: Media | null;
+  video: Media | null;
+  codeAccess: CodeAccess;
   gallery: Media[];
   technologies: string[];
   repoUrl: string | null;
@@ -38,6 +45,9 @@ type Field =
   | "confidentialityNote"
   | "categoryId"
   | "coverId"
+  | "videoId"
+  | "codeAccess"
+  | "summaryFr"
   | "repoUrl"
   | "demoUrl"
   | "year"
@@ -140,6 +150,7 @@ export default function ProjectForm({
               <div className="field">
                 <label htmlFor="repoUrl">Repository URL</label>
                 <input id="repoUrl" name="repoUrl" type="url" inputMode="url" defaultValue={values.repoUrl ?? ""} placeholder="https://github.com/…" {...invalid("repoUrl")} />
+                <p className="field-hint">Only shown when &quot;Source code&quot; is set to Public.</p>
                 {err("repoUrl")}
               </div>
               <div className="field">
@@ -169,7 +180,38 @@ export default function ProjectForm({
 
           <section className="panel">
             <GalleryField name="galleryIds" initial={values.gallery} label="Screenshots" />
+            <p className="field-hint" style={{ marginTop: "0.75rem" }}>
+              No screenshots yet? Leave this empty: the site shows a designed title card with the project name and
+              stack, never a fake screen. You can also add a demo video (right).
+            </p>
           </section>
+
+          <FrenchPanel open={Boolean(values.summaryFr)}>
+            <div className="field">
+              <label htmlFor="summaryFr">Short description (French)</label>
+              <textarea id="summaryFr" name="summaryFr" defaultValue={values.summaryFr} rows={3} maxLength={400} {...invalid("summaryFr")} />
+              <CharCount targetId="summaryFr" max={400} />
+              {err("summaryFr")}
+            </div>
+            <div className="field">
+              <label htmlFor="bodyFr">Longer write-up (French)</label>
+              <textarea id="bodyFr" name="bodyFr" defaultValue={values.bodyFr} rows={6} maxLength={10000} />
+            </div>
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="stageFr">Stage (French)</label>
+                <input id="stageFr" name="stageFr" defaultValue={values.stageFr} maxLength={80} placeholder="En développement, En ligne…" />
+              </div>
+              <div className="field">
+                <label htmlFor="roleFr">Your role (French)</label>
+                <input id="roleFr" name="roleFr" defaultValue={values.roleFr} maxLength={120} placeholder="Développement full-stack" />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="confidentialityNoteFr">Confidentiality note (French)</label>
+              <textarea id="confidentialityNoteFr" name="confidentialityNoteFr" defaultValue={values.confidentialityNoteFr} rows={3} maxLength={600} />
+            </div>
+          </FrenchPanel>
         </div>
 
         <aside className="admin-form-side">
@@ -195,6 +237,27 @@ export default function ProjectForm({
                 ))}
               </select>
             </div>
+            <fieldset className="field">
+              <legend>Source code</legend>
+              <div className="admin-radio-list">
+                <label>
+                  <input type="radio" name="codeAccess" value="public" defaultChecked={values.codeAccess === "public"} />
+                  Public link
+                  <small>Shows &quot;Source code&quot; with the repository URL. Only for public repos with no secrets in their history.</small>
+                </label>
+                <label>
+                  <input type="radio" name="codeAccess" value="on_request" defaultChecked={values.codeAccess === "on_request"} />
+                  Available on request
+                  <small>Shows &quot;Code available on request&quot;, which opens the contact form with the project pre-filled.</small>
+                </label>
+                <label>
+                  <input type="radio" name="codeAccess" value="private" defaultChecked={values.codeAccess === "private"} />
+                  Not shareable
+                  <small>Company or client code. No code link at all.</small>
+                </label>
+              </div>
+              {err("codeAccess")}
+            </fieldset>
             <div className="field">
               <label htmlFor="year">Year</label>
               <input id="year" name="year" inputMode="numeric" defaultValue={values.year ?? ""} placeholder="2026" {...invalid("year")} />
@@ -204,6 +267,17 @@ export default function ProjectForm({
 
           <section className="panel">
             <MediaField name="coverId" kind="image" label="Cover image" initial={values.cover} error={errors.coverId} help="Used for social sharing and when there are no screenshots." />
+          </section>
+
+          <section className="panel">
+            <MediaField
+              name="videoId"
+              kind="video"
+              label="Demo video (optional)"
+              initial={values.video}
+              error={errors.videoId}
+              help="A short screen recording works well for projects that are not live yet. Shown at the top of the project page."
+            />
           </section>
         </aside>
       </div>

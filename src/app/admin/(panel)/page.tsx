@@ -114,8 +114,16 @@ export default async function OverviewPage() {
               </Check>
               <Check ok={data.checklist.projectsWithoutLinks === 0}>
                 {data.checklist.projectsWithoutLinks === 0
-                  ? "Every published project has a repo or demo link."
-                  : `${data.checklist.projectsWithoutLinks} published project(s) have no repository or demo link (fine for private work).`}
+                  ? "Every published project has a public repo or demo link."
+                  : `${data.checklist.projectsWithoutLinks} published project(s) have no public repo or live demo (fine: visitors see "Code available on request" or nothing for private work).`}
+              </Check>
+              <Check ok={data.checklist.hasFrenchBio}>
+                {data.checklist.hasFrenchBio ? "French bio is filled in." : <>Add the French version of your bio in your <Link className="link-arrow" href="/admin/profile">profile</Link> (the French site shows English until then).</>}
+              </Check>
+              <Check ok={data.checklist.projectsWithoutFrench === 0}>
+                {data.checklist.projectsWithoutFrench === 0
+                  ? "Every published project has a French description."
+                  : `${data.checklist.projectsWithoutFrench} published project(s) have no French description yet (English is shown on /fr).`}
               </Check>
               <Check ok={data.checklist.hasOpenTo}>
                 {data.checklist.hasOpenTo ? "“Open to” is filled in." : <>Say what you’re open to (freelance, full-time…) in your <Link className="link-arrow" href="/admin/profile">profile</Link>.</>}

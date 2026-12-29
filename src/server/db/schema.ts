@@ -43,6 +43,17 @@ export const enquiryType = pgEnum("enquiry_type", [
   "general",
 ]);
 
+/** How visitors can see a project's source code. */
+export const codeAccess = pgEnum("code_access", ["public", "on_request", "private"]);
+
+export const experienceKind = pgEnum("experience_kind", [
+  "work",
+  "internship",
+  "freelance",
+  "education",
+  "volunteer",
+]);
+
 export const availabilityStatus = pgEnum("availability_status", [
   "available",
   "limited",
@@ -144,6 +155,15 @@ export const profile = pgTable(
     email: text("email").notNull(),
     availability: availabilityStatus("availability").notNull().default("available"),
     availabilityNote: text("availability_note").notNull().default(""),
+    /* French versions (empty = fall back to English). */
+    titlesFr: text("titles_fr").array().notNull().default(sql`'{}'::text[]`),
+    heroIntroFr: text("hero_intro_fr").notNull().default(""),
+    shortBioFr: text("short_bio_fr").notNull().default(""),
+    longBioFr: text("long_bio_fr").notNull().default(""),
+    engineeringApproachFr: text("engineering_approach_fr").notNull().default(""),
+    creativeApproachFr: text("creative_approach_fr").notNull().default(""),
+    openToFr: text("open_to_fr").array().notNull().default(sql`'{}'::text[]`),
+    availabilityNoteFr: text("availability_note_fr").notNull().default(""),
     socials: jsonb("socials").$type<SocialLink[]>().notNull().default([]),
     portraitId: uuid("portrait_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     cvId: uuid("cv_id").references(() => mediaAssets.id, { onDelete: "set null" }),
@@ -162,6 +182,7 @@ export const categories = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     scope: categoryScope("scope").notNull(),
     name: text("name").notNull(),
+    nameFr: text("name_fr").notNull().default(""),
     slug: text("slug").notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
@@ -186,9 +207,18 @@ export const projects = pgTable(
     role: text("role").notNull().default(""),
     /** Shown when the work is confidential (e.g. company-owned). */
     confidentialityNote: text("confidentiality_note").notNull().default(""),
+    summaryFr: text("summary_fr").notNull().default(""),
+    bodyFr: text("body_fr").notNull().default(""),
+    stageFr: text("stage_fr").notNull().default(""),
+    roleFr: text("role_fr").notNull().default(""),
+    confidentialityNoteFr: text("confidentiality_note_fr").notNull().default(""),
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     coverId: uuid("cover_id").references(() => mediaAssets.id, { onDelete: "set null" }),
+    /** Optional screen-recording / demo video shown on the project page. */
+    videoId: uuid("video_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     repoUrl: text("repo_url"),
+    /** public = link shown; on_request = "Code available on request"; private = nothing. */
+    codeAccess: codeAccess("code_access").notNull().default("on_request"),
     demoUrl: text("demo_url"),
     year: integer("year"),
     featured: boolean("featured").notNull().default(false),
@@ -240,6 +270,7 @@ export const skills = pgTable(
     name: text("name").notNull(),
     /** Optional qualifier, e.g. "Learning". Never a percentage. */
     note: text("note").notNull().default(""),
+    noteFr: text("note_fr").notNull().default(""),
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
@@ -262,6 +293,9 @@ export const creativeProjects = pgTable(
     title: text("title").notNull(),
     summary: text("summary").notNull(),
     body: text("body").notNull().default(""),
+    titleFr: text("title_fr").notNull().default(""),
+    summaryFr: text("summary_fr").notNull().default(""),
+    bodyFr: text("body_fr").notNull().default(""),
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     coverId: uuid("cover_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     videoId: uuid("video_id").references(() => mediaAssets.id, { onDelete: "set null" }),
@@ -279,6 +313,52 @@ export const creativeProjects = pgTable(
     ...timestamps,
   },
   (t) => [index("creative_listing_idx").on(t.status, t.sortOrder)],
+);
+
+/* ----------------------------------------------------------------------------
+ * Experience timeline & services
+ * ------------------------------------------------------------------------- */
+
+export const experiences = pgTable(
+  "experiences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: experienceKind("kind").notNull().default("work"),
+    role: text("role").notNull(),
+    roleFr: text("role_fr").notNull().default(""),
+    organization: text("organization").notNull(),
+    location: text("location").notNull().default(""),
+    /** Free text so any precision works: "2024", "Jan 2024", "2023–2024". */
+    start: text("start_label").notNull(),
+    /** Empty = present. */
+    end: text("end_label").notNull().default(""),
+    description: text("description").notNull().default(""),
+    descriptionFr: text("description_fr").notNull().default(""),
+    url: text("url"),
+    visible: boolean("visible").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("experiences_order_idx").on(t.visible, t.sortOrder)],
+);
+
+export const services = pgTable(
+  "services",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Lucide icon key from a small allow-list (see lib/services.ts). */
+    icon: text("icon").notNull().default("code"),
+    title: text("title").notNull(),
+    titleFr: text("title_fr").notNull().default(""),
+    description: text("description").notNull(),
+    descriptionFr: text("description_fr").notNull().default(""),
+    /** Pre-selects the enquiry type on the contact form. */
+    enquiryType: enquiryType("enquiry_type").notNull().default("general"),
+    visible: boolean("visible").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("services_order_idx").on(t.visible, t.sortOrder)],
 );
 
 /* ----------------------------------------------------------------------------
@@ -308,7 +388,16 @@ export const enquiries = pgTable(
 
 export const projectsRelations = relations(projects, ({ one, many }) => ({
   category: one(categories, { fields: [projects.categoryId], references: [categories.id] }),
-  cover: one(mediaAssets, { fields: [projects.coverId], references: [mediaAssets.id] }),
+  cover: one(mediaAssets, {
+    fields: [projects.coverId],
+    references: [mediaAssets.id],
+    relationName: "project_cover",
+  }),
+  video: one(mediaAssets, {
+    fields: [projects.videoId],
+    references: [mediaAssets.id],
+    relationName: "project_video",
+  }),
   technologies: many(projectTechnologies),
   gallery: many(projectMedia),
 }));

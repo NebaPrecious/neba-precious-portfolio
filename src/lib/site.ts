@@ -4,10 +4,14 @@ export const siteUrl = (
 
 export const THEME_COOKIE = "theme";
 
-/** Primary navigation. `index` is used for the editorial numbering. */
+/**
+ * Primary navigation. `key` looks up the label in the dictionary (`nav`),
+ * `index` is used for the editorial numbering. Paths are locale-free; wrap
+ * them with `localePath()` / `href()` when rendering.
+ */
 export const navigation = [
-  { href: "/work", label: "Work", index: "01" },
-  { href: "/studio", label: "Studio", index: "02" },
-  { href: "/about", label: "About", index: "03" },
-  { href: "/contact", label: "Contact", index: "04" },
+  { href: "/work", key: "work", index: "01" },
+  { href: "/studio", key: "studio", index: "02" },
+  { href: "/about", key: "about", index: "03" },
+  { href: "/contact", key: "contact", index: "04" },
 ] as const;

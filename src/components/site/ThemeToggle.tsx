@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { THEME_COOKIE } from "@/lib/site";
 
 type Theme = "light" | "dark";
@@ -29,6 +30,7 @@ function applyTheme(next: Theme) {
 }
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
+  const { dict } = useI18n();
   const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as Theme);
 
   function toggle() {
@@ -45,8 +47,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       className={`icon-button theme-toggle ${className}`}
       onClick={toggle}
       aria-pressed={isDark}
-      aria-label="Dark theme"
-      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={dict.nav.themeToggle}
+      title={isDark ? dict.nav.toLight : dict.nav.toDark}
     >
       <Sun className="icon-sun" size={17} aria-hidden="true" />
       <Moon className="icon-moon" size={17} aria-hidden="true" />

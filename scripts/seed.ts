@@ -5,10 +5,16 @@
  *
  *   npm run db:seed
  *
- * Creative studio work is intentionally NOT seeded — the previous site used
+ * Creative studio work is intentionally NOT seeded: the previous site used
  * sample videos and generated placeholders that were not Neba's work.
+ * Experience is not seeded either; it is added from the admin.
+ *
+ * The French step at the end only fills French fields that are still empty
+ * AND whose English text is still the original seeded text, so it never
+ * overwrites or mistranslates anything edited in the admin. Suggested
+ * services are inserted hidden, for review, and only if there are none.
  */
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { getDb, schema } from "../src/server/db/client";
 
 const db = getDb();
@@ -199,7 +205,188 @@ async function main() {
     }
   }
 
+  await seedFrenchAndExtras();
+
   console.log("Seed complete.");
+}
+
+/* ---- French text, code access and suggested services (safe to re-run) ------- */
+
+const PROFILE_FR = {
+  titles: { en: ["Software Engineer", "Visual Creative"], fr: ["Ingénierie logicielle", "Création visuelle"] },
+  heroIntro: {
+    en: "I build practical, user-focused digital products as Dev Pre_elite, and tell stories through video and visuals as Preelite Visual Creatives.",
+    fr: "Je conçois des produits numériques utiles et pensés pour les utilisateurs avec Dev Pre_elite, et je raconte des histoires en vidéo et en images avec Preelite Visual Creatives.",
+  },
+  shortBio: {
+    en: "I am a full-stack developer who enjoys turning ideas into useful, user-focused digital products.",
+    fr: "Développement full-stack : j'aime transformer des idées en produits numériques utiles et centrés sur les utilisateurs.",
+  },
+  longBio: {
+    en: [
+      "My experience covers frontend and backend development using tools such as Angular, Ionic, React, Node.js, NestJS, PHP, MySQL, and PostgreSQL. I have contributed to projects across healthcare, mobility, delivery, and personal finance.",
+      "Alongside software development, I am growing as a designer and video editor. I create visual designs with Canva, study Photoshop, and edit event highlights and teasers with CapCut.",
+    ].join("\n\n"),
+    fr: [
+      "Mon expérience couvre le développement frontend et backend avec des outils comme Angular, Ionic, React, Node.js, NestJS, PHP, MySQL et PostgreSQL. J'ai contribué à des projets dans la santé, la mobilité, la livraison et la finance personnelle.",
+      "En parallèle du développement logiciel, je progresse en design et en montage vidéo. Je crée des visuels avec Canva, j'apprends Photoshop et je monte des temps forts d'événements et des teasers avec CapCut.",
+    ].join("\n\n"),
+  },
+  engineeringApproach: {
+    en: "Practical, user-focused experiences across frontend and backend systems, built to be useful first.",
+    fr: "Des expériences pratiques et centrées sur les utilisateurs, du frontend au backend, pensées d'abord pour être utiles.",
+  },
+  creativeApproach: {
+    en: "Event highlights, teasers and social content, edited with attention to pacing and the story the footage is trying to tell.",
+    fr: "Temps forts d'événements, teasers et contenus pour les réseaux sociaux, montés avec soin pour le rythme et l'histoire que racontent les images.",
+  },
+  availabilityNote: {
+    en: "Building my brand and growing through meaningful work.",
+    fr: "Je développe ma marque et je grandis à travers des projets qui ont du sens.",
+  },
+};
+
+const CATEGORY_FR: Record<string, [string, string]> = {
+  "personal-finance": ["Personal finance", "Finance personnelle"],
+  "digital-healthcare": ["Digital healthcare", "Santé numérique"],
+  "video-editing": ["Video editing", "Montage vidéo"],
+  videography: ["Videography", "Vidéographie"],
+  "social-media-creatives": ["Social media creatives", "Créations pour les réseaux sociaux"],
+  frontend: ["Frontend", "Frontend"],
+  backend: ["Backend", "Backend"],
+  databases: ["Databases", "Bases de données"],
+  tools: ["Development tools", "Outils de développement"],
+  "creative-tools": ["Creative tools", "Outils créatifs"],
+};
+
+type ProjectText = { en: string; fr: string };
+const PROJECT_FR: Record<string, Partial<Record<"summary" | "stage" | "role" | "confidentialityNote", ProjectText>>> = {
+  jangora: {
+    summary: {
+      en: "An AI-assisted personal finance application designed to help users track expenses, build better saving habits, work toward financial goals, and develop financial discipline.",
+      fr: "Une application de finance personnelle assistée par l'IA, conçue pour aider à suivre ses dépenses, prendre de meilleures habitudes d'épargne, avancer vers ses objectifs financiers et gagner en discipline financière.",
+    },
+    stage: { en: "In development", fr: "En développement" },
+    role: { en: "Personal project", fr: "Projet personnel" },
+  },
+  pharmacompare: {
+    summary: {
+      en: "A company-owned digital healthcare platform designed to help people access medical services from home and receive faster support during urgent situations.",
+      fr: "Une plateforme de santé numérique appartenant à une entreprise, conçue pour aider les gens à accéder à des services médicaux depuis chez eux et à obtenir une aide plus rapide en cas d'urgence.",
+    },
+    stage: { en: "Team project", fr: "Projet d'équipe" },
+    role: { en: "Backend development, as part of a team", fr: "Développement backend, au sein d'une équipe" },
+    confidentialityNote: {
+      en: "Only an approved splash-screen preview is shown. The complete product, repository, internal interfaces and implementation details remain private because the platform belongs to the company and is still under development.",
+      fr: "Seul un aperçu approuvé de l'écran d'accueil est présenté. Le produit complet, le dépôt de code, les interfaces internes et les détails de mise en œuvre restent privés, car la plateforme appartient à l'entreprise et est encore en développement.",
+    },
+  },
+};
+
+/** Suggestions drawn from the skills and work above. Inserted hidden for review. */
+const SUGGESTED_SERVICES = [
+  {
+    icon: "globe",
+    enquiryType: "website" as const,
+    title: "Websites & web apps",
+    titleFr: "Sites et applications web",
+    description: "Responsive websites and web applications built with Angular or React, backed by a real API and database.",
+    descriptionFr: "Des sites et applications web responsives, construits avec Angular ou React, reliés à une vraie API et une base de données.",
+  },
+  {
+    icon: "smartphone",
+    enquiryType: "software" as const,
+    title: "Mobile apps",
+    titleFr: "Applications mobiles",
+    description: "Cross-platform mobile apps with Ionic, from the first screens to a working build.",
+    descriptionFr: "Des applications mobiles multiplateformes avec Ionic, des premiers écrans à une version qui fonctionne.",
+  },
+  {
+    icon: "server",
+    enquiryType: "software" as const,
+    title: "Backend & APIs",
+    titleFr: "Backend et API",
+    description: "REST APIs and backend services with Node.js, NestJS or PHP, on PostgreSQL or MySQL.",
+    descriptionFr: "Des API REST et services backend avec Node.js, NestJS ou PHP, sur PostgreSQL ou MySQL.",
+  },
+  {
+    icon: "film",
+    enquiryType: "video_editing" as const,
+    title: "Video editing",
+    titleFr: "Montage vidéo",
+    description: "Event highlights, teasers and short social clips, edited with attention to pacing and story.",
+    descriptionFr: "Temps forts d'événements, teasers et clips courts pour les réseaux, montés avec soin pour le rythme et l'histoire.",
+  },
+  {
+    icon: "megaphone",
+    enquiryType: "general" as const,
+    title: "Social media creatives",
+    titleFr: "Créations pour les réseaux sociaux",
+    description: "Visual designs and short-form content for social media, made with Canva.",
+    descriptionFr: "Des visuels et contenus courts pour les réseaux sociaux, réalisés avec Canva.",
+  },
+];
+
+async function seedFrenchAndExtras() {
+  // Profile: fill a French field only if it is empty and the English is unchanged.
+  const [p] = await db.select().from(schema.profile).where(eq(schema.profile.id, 1));
+  if (p) {
+    const patch: Partial<typeof schema.profile.$inferInsert> = {};
+    const same = (a: string, b: string) => a.trim() === b.trim();
+    if (p.titlesFr.length === 0 && p.titles.join("|") === PROFILE_FR.titles.en.join("|")) patch.titlesFr = PROFILE_FR.titles.fr;
+    if (!p.heroIntroFr && same(p.heroIntro, PROFILE_FR.heroIntro.en)) patch.heroIntroFr = PROFILE_FR.heroIntro.fr;
+    if (!p.shortBioFr && same(p.shortBio, PROFILE_FR.shortBio.en)) patch.shortBioFr = PROFILE_FR.shortBio.fr;
+    if (!p.longBioFr && same(p.longBio, PROFILE_FR.longBio.en)) patch.longBioFr = PROFILE_FR.longBio.fr;
+    if (!p.engineeringApproachFr && same(p.engineeringApproach, PROFILE_FR.engineeringApproach.en))
+      patch.engineeringApproachFr = PROFILE_FR.engineeringApproach.fr;
+    if (!p.creativeApproachFr && same(p.creativeApproach, PROFILE_FR.creativeApproach.en))
+      patch.creativeApproachFr = PROFILE_FR.creativeApproach.fr;
+    if (!p.availabilityNoteFr && same(p.availabilityNote, PROFILE_FR.availabilityNote.en))
+      patch.availabilityNoteFr = PROFILE_FR.availabilityNote.fr;
+    if (Object.keys(patch).length) {
+      await db.update(schema.profile).set(patch).where(eq(schema.profile.id, 1));
+      console.log(`Profile: filled ${Object.keys(patch).length} French field(s).`);
+    }
+  }
+
+  // Categories.
+  for (const cat of await db.select().from(schema.categories)) {
+    const fr = CATEGORY_FR[cat.slug];
+    if (fr && !cat.nameFr && cat.name === fr[0]) {
+      await db.update(schema.categories).set({ nameFr: fr[1] }).where(eq(schema.categories.id, cat.id));
+    }
+  }
+
+  // Skill notes.
+  await db
+    .update(schema.skills)
+    .set({ noteFr: "En apprentissage" })
+    .where(and(eq(schema.skills.note, "Learning"), eq(schema.skills.noteFr, "")));
+
+  // Projects.
+  for (const project of await db.select().from(schema.projects)) {
+    const texts = PROJECT_FR[project.slug];
+    if (!texts) continue;
+    const patch: Partial<typeof schema.projects.$inferInsert> = {};
+    if (texts.summary && !project.summaryFr && project.summary === texts.summary.en) patch.summaryFr = texts.summary.fr;
+    if (texts.stage && !project.stageFr && project.stage === texts.stage.en) patch.stageFr = texts.stage.fr;
+    if (texts.role && !project.roleFr && project.role === texts.role.en) patch.roleFr = texts.role.fr;
+    if (texts.confidentialityNote && !project.confidentialityNoteFr && project.confidentialityNote === texts.confidentialityNote.en)
+      patch.confidentialityNoteFr = texts.confidentialityNote.fr;
+    // Company-owned code is never offered, not even "on request".
+    if (project.slug === "pharmacompare" && project.codeAccess === "on_request") patch.codeAccess = "private";
+    if (Object.keys(patch).length) {
+      await db.update(schema.projects).set(patch).where(eq(schema.projects.id, project.id));
+      console.log(`Project ${project.slug}: updated ${Object.keys(patch).join(", ")}.`);
+    }
+  }
+
+  // Suggested services, hidden until reviewed in the admin.
+  const [{ n }] = await db.select({ n: count() }).from(schema.services);
+  if (Number(n) === 0) {
+    await db.insert(schema.services).values(SUGGESTED_SERVICES.map((s, i) => ({ ...s, visible: false, sortOrder: i })));
+    console.log(`Services: added ${SUGGESTED_SERVICES.length} suggestions (hidden). Review them in /admin/services.`);
+  }
 }
 
 main()

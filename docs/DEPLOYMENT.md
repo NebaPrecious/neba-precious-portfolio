@@ -1,4 +1,4 @@
-# Going live — step by step
+# Going live: step by step
 
 Target: **Vercel (Hobby)**, **Neon Postgres**, **Cloudinary** (media) and **Resend**
 (email). Every account below has a free tier and none needs a card to start. Plan for
@@ -95,6 +95,24 @@ is your production login.
 - [ ] Edit your **Profile**: titles, "open to", socials, and a new portrait if
       you've changed it. The About badge uses the portrait automatically.
 
+## Updating an existing deployment (French version, experience, services)
+
+This update adds database columns. **Run these once against Neon** after you push,
+from your machine (same commands as step 2):
+
+```bash
+DATABASE_URL="<pooled>" DIRECT_DATABASE_URL="<direct>" npm run db:migrate
+DATABASE_URL="<pooled>" npm run db:seed
+```
+
+The seed is safe to re-run. It only:
+
+- fills French text that is still empty, and only where your English text is
+  still the original (anything you edited stays yours to translate),
+- marks PharmaCompare's code as "Not shareable",
+- adds 5 suggested services, **hidden**, if you have none. Review them in
+  Admin → Services and tick "Show on the site".
+
 ## 7. Afterwards
 
 - **Custom domain:** Vercel → Settings → Domains. Then update
@@ -111,7 +129,8 @@ is your production login.
 
 | Page | Interaction | File |
 | --- | --- | --- |
-| Home, Contact, 404 | Physics toy box (push, bounce, toss) | `src/components/play/Playground.tsx` |
+| Home | No WebGL: calm portrait hero with a small CSS cube | `src/components/home/HomeHero.tsx`, `SplitCube.tsx` |
+| Contact (large screens), 404 | Physics toy box (push, bounce, toss) | `src/components/play/Playground.tsx` |
 | Work | Real screenshots on floating devices (drag to spin, click to open) | `src/components/play/scenes/Devices.tsx` |
 | Studio | Orbit of your covers (drag to spin, click to watch). Uses the toy box until 3+ pieces exist | `src/components/play/scenes/Orbit.tsx` |
 | About | Badge with your portrait on a lanyard (grab and fling) | `src/components/play/scenes/Lanyard.tsx` |

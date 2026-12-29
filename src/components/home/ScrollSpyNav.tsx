@@ -9,7 +9,7 @@ type Item = { id?: string; href?: string; label: string };
  * Section nav with indicator lines that grow for the section in view.
  * In-page items track scroll position; `href` items link to other pages.
  */
-export default function ScrollSpyNav({ items }: { items: Item[] }) {
+export default function ScrollSpyNav({ items, label }: { items: Item[]; label: string }) {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function ScrollSpyNav({ items }: { items: Item[] }) {
   }, [items]);
 
   return (
-    <nav className="spy-nav" aria-label="On this page">
+    <nav className="spy-nav" aria-label={label}>
       <ul>
         {items.map((item) => {
           const isActive = Boolean(item.id && item.id === active);

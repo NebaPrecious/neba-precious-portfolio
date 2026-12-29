@@ -2,9 +2,8 @@
    Contact page
    ========================================================================== */
 
-.page-hero h1.contact-title {
-  font-stretch: var(--wdth-wide);
-  font-size: min(var(--step-6), 12cqi);
+.contact-section {
+  padding-top: var(--space-7);
 }
 
 .contact-grid {
@@ -52,5 +51,24 @@
     position: sticky;
     top: calc(var(--header-height) + 2rem);
     align-self: start;
+  }
+}
+
+/* Small toy box under the contact details (large screens only). */
+.contact-stage {
+  margin-top: var(--space-7);
+  height: 18rem;
+}
+
+@media (max-width: 959px) {
+  .contact-stage {
+    display: none;
+  }
+}
+
+/* Phones: the form comes first; contact details follow. */
+@media (max-width: 959px) {
+  .contact-aside {
+    order: 2;
   }
 }

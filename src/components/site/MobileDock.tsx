@@ -6,13 +6,15 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Clapperboard, Code2, House, Send, UserRound } from "lucide-react";
 import { haptic } from "@/components/play/motion";
+import { useI18n } from "@/i18n/client";
+import { stripLocale } from "@/i18n/config";
 
 const items = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/work", label: "Work", icon: Code2 },
-  { href: "/studio", label: "Studio", icon: Clapperboard },
-  { href: "/about", label: "About", icon: UserRound },
-  { href: "/contact", label: "Contact", icon: Send },
+  { href: "/", key: "home", icon: House },
+  { href: "/work", key: "work", icon: Code2 },
+  { href: "/studio", key: "studio", icon: Clapperboard },
+  { href: "/about", key: "about", icon: UserRound },
+  { href: "/contact", key: "contact", icon: Send },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -24,7 +26,8 @@ function isActive(pathname: string, href: string) {
  * pill glides between tabs. Steps aside while the keyboard is open.
  */
 export default function MobileDock() {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const { dict, href: localHref } = useI18n();
   const reduce = useReducedMotion();
   const [typing, setTyping] = useState(false);
 
@@ -42,13 +45,13 @@ export default function MobileDock() {
   }, []);
 
   return (
-    <nav className="mobile-dock" aria-label="Primary" data-hidden={typing}>
+    <nav className="mobile-dock" aria-label={dict.nav.primary} data-hidden={typing}>
       <ul>
-        {items.map(({ href, label, icon: Icon }) => {
+        {items.map(({ href, key, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <li key={href}>
-              <Link href={href} aria-current={active ? "page" : undefined} onClick={() => haptic(8)}>
+              <Link href={localHref(href)} aria-current={active ? "page" : undefined} onClick={() => haptic(8)}>
                 {active && (
                   <motion.span
                     layoutId="dock-pill"
@@ -57,7 +60,7 @@ export default function MobileDock() {
                   />
                 )}
                 <Icon size={20} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
-                <span>{label}</span>
+                <span>{dict.nav[key]}</span>
               </Link>
             </li>
           );

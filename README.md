@@ -1,4 +1,4 @@
-# Neba Precious — Portfolio
+# Neba Precious: Portfolio
 
 Personal site of **Neba Precious**: software engineer (**Dev Pre_elite**) and visual
 creative (**Preelite Visual Creatives**), based in Douala, Cameroon. It has a public
@@ -73,7 +73,7 @@ enquiries are saved to the inbox only.
 | `npm run check` | lint → typecheck → production build (run before committing) |
 | `npm run db:generate` | Create a SQL migration after editing `src/server/db/schema.ts` |
 | `npm run db:migrate` | Apply pending migrations |
-| `npm run db:seed` | Insert the original real content; never overwrites existing rows |
+| `npm run db:seed` | Insert the original real content and French text; never overwrites edits |
 | `npm run db:studio` | Drizzle Studio (DB browser) |
 | `npm run admin:create` | Create the admin account (`-- --reset` changes the password and signs out every session) |
 
@@ -89,6 +89,9 @@ npm run admin:create
 For a first production deploy, run it locally with production's `DATABASE_URL`, or
 set `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD` for that one command. Passwords
 need at least 12 characters and are never printed.
+
+Once signed in, change the password any time in **Admin → Password**. It asks for
+the current password and signs out every other device.
 
 Security model:
 

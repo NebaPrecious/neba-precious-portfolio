@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MediaField from "./MediaField";
-import { CharCount, SubmitButton, useFormAction } from "./ui";
+import { CharCount, FrenchPanel, SubmitButton, useFormAction } from "./ui";
 import { saveCreative } from "@/server/actions/admin/creative";
 import { parseVideoUrl } from "@/lib/embed";
 import { slugify } from "@/lib/validation";
@@ -15,6 +15,9 @@ export type CreativeFormValues = {
   slug: string;
   summary: string;
   body: string;
+  titleFr: string;
+  summaryFr: string;
+  bodyFr: string;
   categoryId: string | null;
   cover: Media | null;
   video: Media | null;
@@ -31,6 +34,7 @@ type Field =
   | "slug"
   | "summary"
   | "body"
+  | "summaryFr"
   | "categoryId"
   | "coverId"
   | "videoId"
@@ -162,6 +166,22 @@ export default function CreativeForm({
               help="MP4, MOV or WebM · max 100 MB. Uploaded video takes priority over an external link. A poster frame is generated automatically on Cloudinary."
             />
           </section>
+          <FrenchPanel open={Boolean(values.summaryFr)}>
+            <div className="field">
+              <label htmlFor="titleFr">Title (French)</label>
+              <input id="titleFr" name="titleFr" defaultValue={values.titleFr} maxLength={120} />
+            </div>
+            <div className="field">
+              <label htmlFor="summaryFr">Short description (French)</label>
+              <textarea id="summaryFr" name="summaryFr" defaultValue={values.summaryFr} rows={3} maxLength={400} {...invalid("summaryFr")} />
+              <CharCount targetId="summaryFr" max={400} />
+              {err("summaryFr")}
+            </div>
+            <div className="field">
+              <label htmlFor="bodyFr">Notes / process (French)</label>
+              <textarea id="bodyFr" name="bodyFr" defaultValue={values.bodyFr} rows={5} maxLength={10000} />
+            </div>
+          </FrenchPanel>
         </div>
 
         <aside className="admin-form-side">

@@ -44,11 +44,10 @@
 
 .studio-band-title {
   margin-top: var(--space-4);
-  font-size: var(--step-5);
-  font-weight: 850;
-  font-stretch: var(--wdth-ultra);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
 .studio-band-cats {
@@ -245,63 +244,16 @@
   min-height: 100dvh;
 }
 
-.studio-hero {
-  padding-block: var(--space-8) var(--space-7);
-}
-
-.studio-hero-top {
+.studio-intro-cats {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
+  gap: 0.4rem 1.25rem;
+  margin-top: var(--space-5);
 }
 
-.studio-hero-top .rec {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--text);
-}
-
-.timecode {
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-
-.studio-hero h1 {
-  margin-top: var(--space-7);
-  font-size: clamp(3rem, 1rem + 9.5vw, 12rem);
-  font-weight: 850;
-  font-stretch: var(--wdth-ultra);
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-}
-
-.studio-hero h1 span {
-  display: block;
-}
-
-.studio-hero h1 span:last-child {
-  color: var(--accent);
-}
-
-.studio-hero-foot {
-  display: grid;
-  gap: var(--space-6);
-  margin-top: var(--space-7);
-}
-
-@media (min-width: 900px) {
-  .studio-hero-foot {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    align-items: end;
-  }
+.studio-work {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-9);
 }
 
 .letterbox {
@@ -327,7 +279,7 @@
 /* ---- Viewer (detail) ----------------------------------------------------- */
 
 .viewer {
-  padding-block: var(--space-6) var(--space-8);
+  padding-block: var(--space-5) var(--space-8);
 }
 
 .viewer-stage {
@@ -395,29 +347,9 @@
   }
 }
 
-.viewer-head h1 {
-  font-size: var(--step-5);
-  font-weight: 850;
-  font-stretch: var(--wdth-wide);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-/* Studio hero copy inside the 3D toy box */
-.studio-title {
-  font-stretch: var(--wdth-wide);
-}
-
-.play-overlay .studio-hero-top {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.play-copy .studio-band-cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  margin-top: var(--space-5);
+.viewer-head .viewer-title {
+  margin-top: var(--space-3);
+  font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4rem);
 }
 
 .creative-card-tilt {

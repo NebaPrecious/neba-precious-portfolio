@@ -5,7 +5,7 @@
  * lanyard (rope joints). Grab it, drag it around and let go — it swings and
  * settles back to face you.
  */
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   BallCollider,
   CuboidCollider,
@@ -121,8 +121,6 @@ function Band({ scene, palette }: { scene: LanyardScene; palette: Palette }) {
   const scl = useMemo(() => new THREE.Vector3(), []);
   const quat = useMemo(() => new THREE.Quaternion(), []);
   const mat = useMemo(() => new THREE.Matrix4(), []);
-  const { size } = useThree();
-  const wide = size.width / size.height >= 1.3;
 
   const vec = useMemo(() => new THREE.Vector3(), []);
   const dir = useMemo(() => new THREE.Vector3(), []);
@@ -194,7 +192,7 @@ function Band({ scene, palette }: { scene: LanyardScene; palette: Palette }) {
 
   return (
     <>
-      <group position={[wide ? 3.2 : 0, wide ? 4.2 : 5.6, 0]}>
+      <group position={[0, 4.2, 0]}>
         <RigidBody ref={fixed} {...segment} type="fixed" />
         <RigidBody position={[0.5, 0, 0]} ref={j1} {...segment}>
           <BallCollider args={[0.1]} />

@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   // Component/data caching with `use cache` + tags; admin edits revalidate tags.
   cacheComponents: true,
 
+  // The site has two root layouts ([lang] and admin), so unmatched URLs get
+  // a standalone 404 page (src/app/global-not-found.tsx).
+  experimental: {
+    globalNotFound: true,
+  },
+
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

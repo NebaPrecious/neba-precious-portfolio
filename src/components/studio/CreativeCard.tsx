@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { Play } from "lucide-react";
 import Tilt from "@/components/animations/Tilt";
 import MediaImage from "@/components/media/MediaImage";
+import { useI18n } from "@/i18n/client";
 import { formatDuration } from "@/lib/embed";
 import type { CreativeDTO } from "@/lib/types";
 
@@ -15,12 +16,16 @@ import type { CreativeDTO } from "@/lib/types";
 export default function CreativeCard({
   item,
   index,
+  href,
   sizes = "(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw",
 }: {
   item: CreativeDTO;
   index: number;
+  /** Localized link to the item (built by the parent). */
+  href?: string;
   sizes?: string;
 }) {
+  const { dict, href: localHref } = useI18n();
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasMotionVideo = item.video?.kind === "video";
   const cover = item.cover ?? (item.video?.posterUrl ? item.video : null);
@@ -66,7 +71,7 @@ export default function CreativeCard({
 
   return (
     <Link
-      href={`/studio/${item.slug}`}
+      href={href ?? localHref(`/studio/${item.slug}`)}
       className="creative-card"
       data-aspect={item.aspect}
       onMouseEnter={play}
@@ -104,9 +109,9 @@ export default function CreativeCard({
 
       <span className="creative-card-meta mono">
         <span>{String(index + 1).padStart(2, "0")}</span>
-        <span>{item.category?.name ?? "Studio"}</span>
+        <span>{item.category?.name ?? dict.nav.studio}</span>
         {duration && <span>{duration}</span>}
-        {item.isSample && <span className="sample-badge">Sample</span>}
+        {item.isSample && <span className="sample-badge">{dict.projects.sample}</span>}
       </span>
       <span className="creative-card-title">{item.title}</span>
       <span className="creative-card-summary">{item.summary}</span>

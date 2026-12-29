@@ -44,11 +44,10 @@
 
 .project-plate-title {
   margin-top: var(--space-3);
-  font-size: var(--step-5);
-  font-weight: 800;
-  font-stretch: var(--wdth-narrow);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
 .project-plate-title a {
@@ -110,6 +109,12 @@
   color: var(--text-3);
 }
 
+/* Auto-designed cover fills the plate edge to edge. */
+.plate-cover {
+  padding: 0;
+  background: none;
+}
+
 .plate-phone {
   position: relative;
   width: clamp(5.5rem, 24%, 11.5rem);
@@ -162,40 +167,8 @@
 
 /* ---- Work index ---------------------------------------------------------- */
 
-.page-hero {
-  padding-block: var(--space-8) var(--space-7);
-  border-bottom: 1px solid var(--line);
-}
-
-.page-hero-grid > :first-child {
-  container-type: inline-size;
-  min-width: 0;
-}
-
-.page-hero h1 {
-  margin-top: var(--space-4);
-  /* Long single words (e.g. "PharmaCompare") must fit narrow screens. */
-  font-size: min(var(--step-6), 14.5cqi);
-  overflow-wrap: break-word;
-  font-weight: 850;
-  line-height: 0.88;
-  letter-spacing: -0.05em;
-}
-
-.page-hero-grid {
-  display: grid;
-  gap: var(--space-6);
-}
-
-@media (min-width: 900px) {
-  .page-hero-grid {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    align-items: end;
-  }
-}
-
-.work-hero h1 {
-  font-stretch: var(--wdth-narrow);
+.work-section {
+  padding-top: var(--space-7);
 }
 
 .work-toolbar {
@@ -218,7 +191,8 @@
 /* ---- Project detail ------------------------------------------------------ */
 
 .detail-back {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.4rem;
   font-family: var(--font-mono);
@@ -231,8 +205,56 @@
   color: var(--text);
 }
 
-.detail-hero h1 {
-  font-stretch: var(--wdth-narrow);
+.detail-intro {
+  padding-bottom: var(--space-7);
+}
+
+.detail-intro .page-title {
+  margin-top: var(--space-3);
+}
+
+/* Demo video or auto cover under the intro. */
+.detail-video,
+.detail-cover {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.detail-video video {
+  display: block;
+  width: 100%;
+  max-height: 80svh;
+  background: oklch(0.12 0.03 262);
+}
+
+.detail-cover {
+  aspect-ratio: 16 / 7;
+}
+
+@media (max-width: 700px) {
+  .detail-cover {
+    aspect-ratio: 4 / 3;
+    border-radius: 1.1rem;
+  }
+
+  .detail-video {
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+    border-inline: 0;
+  }
+}
+
+.detail-meta-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 700px) {
+  .detail-meta-wide {
+    grid-column: 1 / -1;
+  }
 }
 
 .detail-meta {

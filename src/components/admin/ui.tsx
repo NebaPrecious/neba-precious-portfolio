@@ -171,3 +171,22 @@ export function CharCount({ targetId, max }: { targetId: string; max: number }) 
     </span>
   );
 }
+
+/**
+ * Collapsible block for the French version of a form's text. Anything left
+ * empty falls back to the English text on /fr pages.
+ */
+export function FrenchPanel({ children, open = false }: { children: React.ReactNode; open?: boolean }) {
+  return (
+    <details className="panel fr-panel" open={open}>
+      <summary>
+        <span className="fr-flag" aria-hidden="true">
+          FR
+        </span>
+        French version
+        <span className="fr-hint">Optional. Empty fields show the English text on the French site.</span>
+      </summary>
+      <div className="admin-form fr-panel-body">{children}</div>
+    </details>
+  );
+}

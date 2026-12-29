@@ -78,10 +78,10 @@
   border-radius: var(--radius-lg);
 }
 
-.approach h2 {
-  font-size: var(--step-3);
-  font-weight: 750;
-  letter-spacing: -0.03em;
+.approach h3 {
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .approach p:not(.eyebrow) {
@@ -95,17 +95,9 @@
   border: 1px solid var(--line);
 }
 
-.approach-source h2 {
-  font-stretch: var(--wdth-narrow);
-}
-
 .approach-reel {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-.approach-reel h2 {
-  font-stretch: var(--wdth-wide);
 }
 
 .approach .eyebrow,
@@ -152,4 +144,20 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: var(--space-7);
+}
+
+.about-narrow .timeline {
+  max-width: 52rem;
+}
+
+.capability .pill-list {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 700px) {
+  .approach {
+    min-height: 0;
+    padding: var(--space-5);
+  }
 }

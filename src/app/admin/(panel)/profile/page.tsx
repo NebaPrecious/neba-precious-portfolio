@@ -45,6 +45,14 @@ export default async function AdminProfilePage() {
           availabilityNote: profile.availabilityNote,
           socials: profile.socials,
           portrait: profile.portrait,
+          titlesFr: profile.titlesFr,
+          heroIntroFr: profile.heroIntroFr,
+          shortBioFr: profile.shortBioFr,
+          longBioFr: profile.longBioFr,
+          engineeringApproachFr: profile.engineeringApproachFr,
+          creativeApproachFr: profile.creativeApproachFr,
+          openToFr: profile.openToFr,
+          availabilityNoteFr: profile.availabilityNoteFr,
         }}
       />
     </>

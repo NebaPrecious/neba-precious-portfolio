@@ -27,8 +27,21 @@ and decisions.
   - Admin pages and layouts export `instant = false`.
 - **Single responsive render tree.** The old dual desktop/mobile trees were removed;
   don't reintroduce them.
+- **Two languages.** English lives at clean URLs (`/work`), French at `/fr/work`.
+  - The root layout is `src/app/[lang]/layout.tsx`; the admin has its own root
+    layout (`src/app/admin/layout.tsx`). Unmatched URLs use `src/app/global-not-found.tsx`.
+  - `src/proxy.ts` rewrites unprefixed paths to `/en/*`, redirects `/en/*` back to
+    the clean URL, and remembers the choice in the `lang` cookie.
+  - Interface text: `src/i18n/dictionaries/{en,fr}.ts`. Server components use
+    `getLocale()` / `dictionaryFor()`; client components use `useI18n()`. Build
+    links with `localePath(locale, path)`.
+  - Content has `*Fr` columns; the DAL takes a `locale` and falls back to English.
+  - French copy is gender-neutral. Keep it that way.
 - **Styling is hand-written CSS** in `src/styles/*`: tokens, base, components, plus
   per-area files imported by the pages that use them.
+  - One font everywhere: Sora (`src/app/shell.ts`), labels included.
+  - Every inner page starts with `PageIntro` (kicker, title, one line); sections
+    use `SectionTitle`, and nothing in a section may be bigger than its title.
   - Tailwind is imported for preflight only. Don't use utility classes.
   - Theme is set with `data-theme` on `<html>`, applied before paint by the inline
     script in `src/app/layout.tsx` and stored in the `theme` cookie.
@@ -47,12 +60,19 @@ and decisions.
     Resend, and `env.ts` holds optional service config.
 - **Auth:** call `requireAdmin()` at the top of every admin page, action, DAL
   function and route handler. `src/proxy.ts` is only an optimistic cookie check.
-- **3D heroes:** `src/components/play/`. `PlayHero` gates and lazy-loads one
-  scene per page, chosen by `SceneSpec.type` (`types.ts`):
-  - `toybox` (`Playground.tsx`)
-  - `devices`, `orbit` and `lanyard` (`scenes/*`) Colours come from CSS tokens through
-  `readPalette()`; don't hard-code them. Keep the static `.play-fallback` working
-  for reduced-motion and no-WebGL visitors.
+- **3D stages:** `src/components/play/`. `PlayHero` renders a framed stage placed
+  *under* the page title (never behind text), and gates and lazy-loads one scene,
+  chosen by `SceneSpec.type` (`types.ts`):
+  - `toybox` (`Playground.tsx`): contact (large screens only) and 404
+  - `devices`, `orbit` and `lanyard` (`scenes/*`): work, studio, about
+  - The home page has no WebGL: a calm portrait hero with a CSS cube.
+  - Colours come from CSS tokens through `readPalette()`; don't hard-code them.
+    Keep the static `.play-fallback` working for reduced-motion and no-WebGL
+    visitors. No entrance drops or intro animations.
+- **Projects without screenshots** get an auto-designed `ProjectCover` (name,
+  stack, colour from the slug). It must always read as a title card, never as a
+  fake screen. Code links follow `codeAccess` (`public` / `on_request` / `private`)
+  through `CodeLinks`.
 - **Content authenticity:** never seed or insert placeholder or stock media as
   Neba's work. The studio shows an honest "in the edit" slate until real work is
   published.

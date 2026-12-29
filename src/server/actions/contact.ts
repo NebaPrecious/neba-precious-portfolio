@@ -5,7 +5,10 @@ import { after } from "next/server";
 import { getDb, schema } from "@/server/db";
 import { sendEnquiryNotification } from "@/server/mail";
 import { clientIp, rateLimit } from "@/server/security";
-import { enquirySchema, fieldErrors, type EnquiryInput, type FieldErrors } from "@/lib/validation";
+import { hasLocale } from "@/i18n/config";
+import { dictionaryFor, fill } from "@/i18n/dictionaries";
+import { enquirySchema, type EnquiryInput, type FieldErrors } from "@/lib/validation";
+import type { z } from "zod";
 
 export type ContactState =
   | { status: "idle" }
@@ -19,7 +22,29 @@ export type ContactState =
 
 const MIN_FILL_MS = 3000;
 
+type FormText = ReturnType<typeof dictionaryFor>["form"];
+
+/** Field errors in the visitor's language (schema messages are English). */
+function localizedErrors(error: z.ZodError<EnquiryInput>, t: FormText): FieldErrors<EnquiryInput> {
+  const out: FieldErrors<EnquiryInput> = {};
+  for (const issue of error.issues) {
+    const key = issue.path[0] as keyof EnquiryInput | undefined;
+    if (!key || out[key]) continue;
+    const tooLong = issue.code === "too_big";
+    out[key] = {
+      name: tooLong ? t.errNameLong : t.errName,
+      email: t.errEmail,
+      subject: tooLong ? t.errSubjectLong : t.errSubject,
+      type: t.errType,
+      message: tooLong ? t.errMessageLong : t.errMessage,
+    }[key];
+  }
+  return out;
+}
+
 export async function submitEnquiry(_prev: ContactState, formData: FormData): Promise<ContactState> {
+  const locale = String(formData.get("locale") ?? "en");
+  const t = dictionaryFor(hasLocale(locale) ? locale : "en").form;
   const raw = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -40,8 +65,8 @@ export async function submitEnquiry(_prev: ContactState, formData: FormData): Pr
   if (!parsed.success) {
     return {
       status: "error",
-      message: "Please check the highlighted fields.",
-      fields: fieldErrors(parsed.error),
+      message: t.checkFields,
+      fields: localizedErrors(parsed.error, t),
       values: raw,
     };
   }
@@ -52,7 +77,7 @@ export async function submitEnquiry(_prev: ContactState, formData: FormData): Pr
     const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       status: "error",
-      message: `You've sent several messages recently. Please try again in about ${minutes} minute${minutes === 1 ? "" : "s"}, or email directly.`,
+      message: fill(t.rateLimited, { minutes }),
       values: raw,
     };
   }
@@ -76,7 +101,7 @@ export async function submitEnquiry(_prev: ContactState, formData: FormData): Pr
     console.error("[contact] Failed to store enquiry");
     return {
       status: "error",
-      message: "Something went wrong on my side and your message was not sent. Please try again or email directly.",
+      message: t.serverError,
       values: raw,
     };
   }

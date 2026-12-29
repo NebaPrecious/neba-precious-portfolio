@@ -15,6 +15,13 @@
       "when": 1795001079798,
       "tag": "0001_sample_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796015527361,
+      "tag": "0002_french_experience_services",
+      "breakpoints": true
     }
   ]
 }

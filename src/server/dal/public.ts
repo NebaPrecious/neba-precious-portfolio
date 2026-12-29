@@ -4,11 +4,14 @@ import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/server/db";
 import { toCategory, toMedia } from "./mappers";
+import type { Locale } from "@/i18n/config";
 import type {
   CategoryDTO,
   CreativeDTO,
+  ExperienceDTO,
   ProfileDTO,
   ProjectDTO,
+  ServiceDTO,
   SkillGroupDTO,
 } from "@/lib/types";
 
@@ -19,11 +22,22 @@ export const TAGS = {
   creative: "creative",
   skills: "skills",
   categories: "categories",
+  experience: "experience",
+  services: "services",
 } as const;
+
+/** French text when present, English otherwise (content is authored in English first). */
+function pick(locale: Locale, en: string, fr: string | null | undefined): string {
+  return locale === "fr" && fr && fr.trim() ? fr : en;
+}
+
+function pickList(locale: Locale, en: string[], fr: string[] | null | undefined): string[] {
+  return locale === "fr" && fr && fr.length ? fr : en;
+}
 
 /* -------------------------------------------------------------------------- */
 
-export async function getProfile(): Promise<ProfileDTO | null> {
+export async function getProfile(locale: Locale = "en"): Promise<ProfileDTO | null> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.profile);
@@ -38,17 +52,17 @@ export async function getProfile(): Promise<ProfileDTO | null> {
     fullName: row.fullName,
     devBrand: row.devBrand,
     studioBrand: row.studioBrand,
-    titles: row.titles,
-    heroIntro: row.heroIntro,
-    shortBio: row.shortBio,
-    longBio: row.longBio,
-    engineeringApproach: row.engineeringApproach,
-    creativeApproach: row.creativeApproach,
-    openTo: row.openTo,
+    titles: pickList(locale, row.titles, row.titlesFr),
+    heroIntro: pick(locale, row.heroIntro, row.heroIntroFr),
+    shortBio: pick(locale, row.shortBio, row.shortBioFr),
+    longBio: pick(locale, row.longBio, row.longBioFr),
+    engineeringApproach: pick(locale, row.engineeringApproach, row.engineeringApproachFr),
+    creativeApproach: pick(locale, row.creativeApproach, row.creativeApproachFr),
+    openTo: pickList(locale, row.openTo, row.openToFr),
     location: row.location,
     email: row.email,
     availability: row.availability,
-    availabilityNote: row.availabilityNote,
+    availabilityNote: pick(locale, row.availabilityNote, row.availabilityNoteFr),
     socials: row.socials,
     portrait: toMedia(row.portrait),
     cv: toMedia(row.cv),
@@ -56,8 +70,8 @@ export async function getProfile(): Promise<ProfileDTO | null> {
 }
 
 /** Throws if the profile row is missing — the seed or admin must create it. */
-export async function requireProfile(): Promise<ProfileDTO> {
-  const profile = await getProfile();
+export async function requireProfile(locale: Locale = "en"): Promise<ProfileDTO> {
+  const profile = await getProfile(locale);
   if (!profile) {
     throw new Error("Profile is missing. Run `npm run db:seed`.");
   }
@@ -75,45 +89,49 @@ function findProjects() {
     with: {
       category: true,
       cover: true,
+      video: true,
       technologies: { orderBy: (t, o) => [o.asc(t.sortOrder)] },
       gallery: { orderBy: (t, o) => [o.asc(t.sortOrder)], with: { media: true } },
     },
   });
 }
 
-function toProject(row: ProjectRow): ProjectDTO {
+function toProject(row: ProjectRow, locale: Locale): ProjectDTO {
   return {
     id: row.id,
     slug: row.slug,
     name: row.name,
-    summary: row.summary,
-    body: row.body,
-    stage: row.stage,
-    role: row.role,
-    confidentialityNote: row.confidentialityNote,
-    category: toCategory(row.category),
+    summary: pick(locale, row.summary, row.summaryFr),
+    body: pick(locale, row.body, row.bodyFr),
+    stage: pick(locale, row.stage, row.stageFr),
+    role: pick(locale, row.role, row.roleFr),
+    confidentialityNote: pick(locale, row.confidentialityNote, row.confidentialityNoteFr),
+    category: toCategory(row.category, locale),
     cover: toMedia(row.cover),
+    video: toMedia(row.video),
     gallery: row.gallery.map((g) => toMedia(g.media)).filter((m) => m !== null),
     technologies: row.technologies.map((t) => t.name),
     repoUrl: row.repoUrl,
     demoUrl: row.demoUrl,
+    // A repo link is only shown when the project is explicitly public.
+    codeAccess: row.codeAccess,
     year: row.year,
     featured: row.featured,
     isSample: row.isSample,
   };
 }
 
-export async function getPublishedProjects(): Promise<ProjectDTO[]> {
+export async function getPublishedProjects(locale: Locale = "en"): Promise<ProjectDTO[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.projects);
 
   const rows = await findProjects();
-  return rows.map(toProject);
+  return rows.map((row) => toProject(row, locale));
 }
 
-export async function getProjectBySlug(slug: string): Promise<ProjectDTO | null> {
-  const all = await getPublishedProjects();
+export async function getProjectBySlug(slug: string, locale: Locale = "en"): Promise<ProjectDTO | null> {
+  const all = await getPublishedProjects(locale);
   return all.find((p) => p.slug === slug) ?? null;
 }
 
@@ -129,14 +147,14 @@ function findCreative() {
   });
 }
 
-function toCreative(row: CreativeRow): CreativeDTO {
+function toCreative(row: CreativeRow, locale: Locale): CreativeDTO {
   return {
     id: row.id,
     slug: row.slug,
-    title: row.title,
-    summary: row.summary,
-    body: row.body,
-    category: toCategory(row.category),
+    title: pick(locale, row.title, row.titleFr),
+    summary: pick(locale, row.summary, row.summaryFr),
+    body: pick(locale, row.body, row.bodyFr),
+    category: toCategory(row.category, locale),
     cover: toMedia(row.cover),
     video: toMedia(row.video),
     externalUrl: row.externalUrl,
@@ -148,23 +166,26 @@ function toCreative(row: CreativeRow): CreativeDTO {
   };
 }
 
-export async function getPublishedCreative(): Promise<CreativeDTO[]> {
+export async function getPublishedCreative(locale: Locale = "en"): Promise<CreativeDTO[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.creative);
 
   const rows = await findCreative();
-  return rows.map(toCreative);
+  return rows.map((row) => toCreative(row, locale));
 }
 
-export async function getCreativeBySlug(slug: string): Promise<CreativeDTO | null> {
-  const all = await getPublishedCreative();
+export async function getCreativeBySlug(slug: string, locale: Locale = "en"): Promise<CreativeDTO | null> {
+  const all = await getPublishedCreative(locale);
   return all.find((c) => c.slug === slug) ?? null;
 }
 
 /* -------------------------------------------------------------------------- */
 
-export async function getCategories(scope: "dev" | "studio" | "skill"): Promise<CategoryDTO[]> {
+export async function getCategories(
+  scope: "dev" | "studio" | "skill",
+  locale: Locale = "en",
+): Promise<CategoryDTO[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.categories);
@@ -174,10 +195,10 @@ export async function getCategories(scope: "dev" | "studio" | "skill"): Promise<
     .from(schema.categories)
     .where(eq(schema.categories.scope, scope))
     .orderBy(asc(schema.categories.sortOrder), asc(schema.categories.name));
-  return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug }));
+  return rows.map((r) => ({ id: r.id, name: pick(locale, r.name, r.nameFr), slug: r.slug }));
 }
 
-export async function getSkillGroups(): Promise<SkillGroupDTO[]> {
+export async function getSkillGroups(locale: Locale = "en"): Promise<SkillGroupDTO[]> {
   "use cache";
   cacheLife("max");
   cacheTag(TAGS.skills, TAGS.categories);
@@ -193,10 +214,59 @@ export async function getSkillGroups(): Promise<SkillGroupDTO[]> {
   for (const { skill, category } of rows) {
     let group = groups.get(category.id);
     if (!group) {
-      group = { category: { id: category.id, name: category.name, slug: category.slug }, skills: [] };
+      group = {
+        category: { id: category.id, name: pick(locale, category.name, category.nameFr), slug: category.slug },
+        skills: [],
+      };
       groups.set(category.id, group);
     }
-    group.skills.push({ id: skill.id, name: skill.name, note: skill.note });
+    group.skills.push({ id: skill.id, name: skill.name, note: pick(locale, skill.note, skill.noteFr) });
   }
   return [...groups.values()];
+}
+
+/* -------------------------------------------------------------------------- */
+
+export async function getExperience(locale: Locale = "en"): Promise<ExperienceDTO[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.experience);
+
+  const rows = await getDb()
+    .select()
+    .from(schema.experiences)
+    .where(eq(schema.experiences.visible, true))
+    .orderBy(asc(schema.experiences.sortOrder), asc(schema.experiences.createdAt));
+
+  return rows.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    role: pick(locale, r.role, r.roleFr),
+    organization: r.organization,
+    location: r.location,
+    start: r.start,
+    end: r.end,
+    description: pick(locale, r.description, r.descriptionFr),
+    url: r.url,
+  }));
+}
+
+export async function getServices(locale: Locale = "en"): Promise<ServiceDTO[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(TAGS.services);
+
+  const rows = await getDb()
+    .select()
+    .from(schema.services)
+    .where(eq(schema.services.visible, true))
+    .orderBy(asc(schema.services.sortOrder), asc(schema.services.createdAt));
+
+  return rows.map((r) => ({
+    id: r.id,
+    icon: r.icon,
+    title: pick(locale, r.title, r.titleFr),
+    description: pick(locale, r.description, r.descriptionFr),
+    enquiryType: r.enquiryType,
+  }));
 }
